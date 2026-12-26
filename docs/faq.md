@@ -60,9 +60,13 @@ Not today. The page answers only inside the PC, and opening it to the network wo
 
 No. `"mood": false` in `config.json` turns them off, and the numbers stay. We will not be hurt. The PC might.
 
-## Linux? Mac?
+## Mac? Linux? Android?
 
-Windows only for now. The sensor reader and the widgets are built on parts of Windows. The page and the history are not, so whoever wants to try has a place to start: `thisiswarm/hardware.py`.
+Not yet. We only got as far as Windows, and we'd rather say so than pretend.
+
+The pieces are there for whoever wants to go on. The page, the history and the colours don't care which system they run on. The sensor reader, the widgets and the list of programs are built on parts of Windows, so they need a version of their own. A good place to start is `thisiswarm/hardware.py`: it holds what the rest of the program expects to get from a PC. A phone needs an app that shows the readings, and [a careful way to get them out of the PC](#can-i-watch-my-pc-from-my-phone).
+
+Trying it? Open an [issue](../../../issues) and say hello, so that two people don't build the same half.
 
 ## Does it cost anything?
 

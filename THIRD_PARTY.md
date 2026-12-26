@@ -100,6 +100,10 @@ None of these is in a copy of ThisIsWarm. Whoever uses the program does not need
 
 The scripts in `model/` use Blender's Python interface. The Blender project asks for a licence [that agrees with the GPL](https://www.blender.org/about/license/) in one place, and for [the GPL itself](https://www.blender.org/support/faq/) in another. So these scripts, and only they, have two licences, and you choose one: [MIT](LICENSE), or the [GPL, version 3](model/GPL-3.0.txt) or later. They are in the source and not in the installer or the ZIP. The finished models have the MIT licence, like everything else here.
 
+## Pictures made with AI
+
+The scenes in `docs/pictures/hero.jpg`, `docs/pictures/share.jpg` and `installer/side.bmp` were generated with Nano Banana 3, Google's model for pictures, in [Google Flow](https://support.google.com/flow/answer/16353333). They began with our own drawing of the chip, and the words were added afterwards. The logo and the icons are drawn by code, and no part of them comes from that model.
+
 ## Names of other companies
 
 Windows, PowerShell, Edge and .NET, Intel, Core, Iris, Arc and Xeon, AMD, Ryzen, Threadripper, EPYC and Radeon, NVIDIA, GeForce and RTX, ASUS and TUF Gaming, Gigabyte and AORUS, MSI and Afterburner, Lenovo, Samsung, WD, Crucial, Kingston, ITE, Nuvoton, Chrome, Blender, Claude, Core Temp, HWiNFO, PawnIO and every other name of a product or a company in this project belong to their owners.

@@ -81,6 +81,9 @@ h1 {
   font-weight: 700;
   font-stretch: 85%;
 }
+#logo {
+  display: block;
+}
 h2 {
   font-size: 22px;
   line-height: 1.2;

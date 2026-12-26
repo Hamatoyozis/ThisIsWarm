@@ -8,8 +8,8 @@ Run it once, in a fresh copy, before your first change.
 
 It changes the name in every text file and in the names of files and folders, takes another port,
 and gives the installer an identity of its own, so both programs can live on one PC. It does not
-touch LICENSE and THIRD_PARTY.md: the MIT licence asks that its notice stays in every copy. Pictures
-and 3D models stay as they are.
+touch LICENSE and THIRD_PARTY.md: the MIT licence asks that its notice stays in every copy. The logo
+on the page becomes the new name in letters. Pictures, icons and 3D models stay as they are.
 """
 from __future__ import annotations
 
@@ -23,11 +23,12 @@ OLD, OLD_PORT = "ThisIsWarm", 48640
 #: the kinds of files with text; "" is a file without an ending, such as .gitignore
 TEXT = {
     "",
-    *".py .mjs .cs .iss .html .css .js .md .json .cmd .ps1 .xaml .manifest .yml .txt".split(),
+    *".py .mjs .cs .iss .html .css .js .md .json .cmd .ps1 .xaml .manifest .yml .txt .svg".split(),
 }
 SKIP = {".git", "vendor", "build", "dist", "site", "data", "bin", "__pycache__", "licences", "work"}
 KEEP = {"LICENSE", "THIRD_PARTY.md"}
 NAME = re.compile(r"[A-Z][A-Za-z0-9]{2,30}")
+LOGO = re.compile(r'<img id="logo"[^>]*>')
 
 
 def files(root: Path):
@@ -55,6 +56,8 @@ def change(root: Path, new: str, port: int, look: bool = False) -> list[str]:
         except UnicodeDecodeError:
             continue
         out = renamed(text, new, port)
+        if p.name == "index.html":
+            out = LOGO.sub(new, out)
         if p.suffix == ".iss":
             identity = "AppId={{" + str(uuid.uuid4()).upper() + "}"
             out = re.sub(r"(?m)^AppId=\{\{[0-9A-F-]+\}", lambda _: identity, out)

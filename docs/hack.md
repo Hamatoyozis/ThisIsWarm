@@ -2,9 +2,11 @@
 
 [Using the program](use.md) · [Improving it for everybody](improve.md) · [With an AI agent](mcp.md)
 
-ThisIsWarm is a finished program and a skeleton at the same time. Take it apart, bolt something on, give it another name. The licence is [MIT](../LICENSE): you owe nobody anything but the licence text.
+Take a breath, and take your time. This is a free, open source project, and it isn't perfect. It knows Windows, it has never met most of the devices in the world, and our own PC is warm too. What it does have is pieces that come apart easily, and this guide shows where to pull.
 
-No framework, no package manager, and no build step for the page. The monitor needs only Python's standard library, and the C# compiler is already in your Windows. This guide goes from "one text file" to "a program of your own".
+There is no wrong way to use it. Change one colour and stop there, or give it another name and walk away with the whole thing. The licence is [MIT](../LICENSE): you owe nobody anything but the licence text.
+
+No framework, no package manager, and no build step for the page. The monitor needs only Python's standard library, and the C# compiler is already in your Windows. The guide goes from "one text file" to "a program of your own", so get out wherever it's warm enough for you.
 
 ## What you're working with
 
@@ -296,7 +298,11 @@ py -m unittest discover -s tests
 
 The first line only says what would change. The second one changes the name in the texts, the files and the folders, takes another port, and gives the installer an identity of its own, so your program and ThisIsWarm can live on one PC. It leaves `LICENSE` and `THIRD_PARTY.md` alone. Keep them: the MIT licence asks that its text stays in every copy, and the libraries have licences of their own. Under the line with our copyright, add your own.
 
-The pictures in `docs/pictures` still show the old name. `tools/record_demo.mjs` makes new moving ones.
+Pictures do not change by themselves:
+
+- The logo at the top of the page becomes your name in letters.
+- The chip in the bath is Dip. It stays in `app/icon.ico`, `web/icon.svg` and the two pictures of the installer, `installer/side.bmp` and `installer/small.bmp`, until you put your own there.
+- The pictures in `docs/pictures` still show the old name. `tools/record_demo.mjs` takes new ones of the page.
 
 A copy that stays close to the original is easier to update as a fork: keep your changes in new files, in `boards/`, `themes/`, `lang/` and `own/`, and pull from time to time.
 
@@ -307,5 +313,6 @@ A copy that stays close to the original is easier to update as a fork: keep your
 - A message to your phone when the CPU passes 90°, from your own script and your own account
 - A sensor for the room, and a page that shows how much warmer than the room the PC is
 - A widget that shows only the mood
+- A version for Mac or Linux, or an app for Android. [What is ready for that, and what is not](faq.md#mac-linux-android)
 
 Built one? Show it in an [issue](../../../issues). If others can use it too, [send it](../CONTRIBUTING.md).

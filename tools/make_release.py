@@ -50,6 +50,7 @@ FILES = (
     "web/index.html",
     "web/js/*.js",
     "web/style.css",
+    "web/*.svg",
     "web/models/*/*",
     "lang/*.json",
     "themes/*.json",

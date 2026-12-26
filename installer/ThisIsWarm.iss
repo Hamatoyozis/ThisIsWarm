@@ -33,6 +33,8 @@ SetupIconFile={#Icon}
 UninstallDisplayIcon={app}\ThisIsWarm.exe
 UninstallDisplayName=ThisIsWarm
 WizardStyle=modern
+WizardImageFile={#AddBackslash(SourcePath)}side.bmp
+WizardSmallImageFile={#AddBackslash(SourcePath)}small.bmp
 Compression=lzma2/max
 SolidCompression=yes
 ; the dates of the files do not tell the time zone of the PC that made the installer

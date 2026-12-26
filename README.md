@@ -1,11 +1,8 @@
 <div align="center">
 
-# ThisIsWarm
+<h1><img src="docs/pictures/hero.jpg" alt="ThisIsWarm, a free, open source heat monitor for Windows. Your PC has been trying to tell you something. A calm chip takes a hot bath in a heatsink, and everything around it melts."></h1>
 
-**Your PC has been trying to tell you something. It's warm.**
-
-A free, open source heat monitor for Windows.<br>
-It shows *where* it is warm, remembers *when* it was, and answers *"did that help?"*
+It shows *where* your PC is warm, remembers *when* it was, and answers *"did that help?"*
 
 ![A PC goes from doing nothing to doing everything, and gets warm on the way](docs/pictures/warm.gif)
 
@@ -85,26 +82,38 @@ One line in the settings turns the jokes off. The numbers stay.
 
 ## Make it yours
 
-ThisIsWarm is a finished program, and also a skeleton for yours. Python with its standard library, C#, and plain JavaScript: no framework, no package manager, no build step for the page.
+*Come on in, the water's warm.*
 
-A sensor of your own takes one small file and no code. Anything that can write a number can do it, such as a thermometer in the room:
+This is a free, open source project, and it isn't perfect. Our own PC runs hot, evenings are short, and there are plenty of devices we never got to. So we connected the pieces and left the lid off. Pull one out, put yours in, and end up with the monitor that *you* need. There is no wrong way to do it, and nobody to ask first.
+
+| Where | How it's going | If you feel like it |
+|---|---|---|
+| Windows 10 | Feels at home | You're already in the tub |
+| Windows 11, Ryzen, Radeon, Arc, laptops | Should be fine, but not tried on a real one yet | [Tell us how it went](docs/improve.md#your-pc-is-not-shown-well-send-a-report), in two clicks |
+| Mac, Linux | Not yet | [Half of the pieces don't mind](docs/faq.md#mac-linux-android). The other half needs you |
+| Android, iPhone | Not yet | [The readings are plain JSON](docs/hack.md#your-numbers-in-other-programs), waiting for an app |
+| Your toaster | Warm, but not supported | Surprise us |
+
+**Start small.** Anything that can write a number can be a sensor here, with no code at all. A thermometer in the room, for example:
 
 ```powershell
 mkdir data\own
 echo '{"name": "The room", "value": 23.4}' | Out-File data\own\room.json -Encoding ascii
 ```
 
-A few seconds later it is on the page, with a history, warnings, and a place in the answers to your agent.
+Take a sip of something. Within half a minute it's on the page, with a history, warnings, and a place in the answers to your agent.
 
-| You want | You need | |
+**Then go as deep as you like:**
+
+| You want | It takes | The recipe |
 |---|---|---|
-| A sensor, a widget, a part of the page, a tool for the agent | A text file, or an evening | [hack.md](docs/hack.md) |
-| Another name, and a project of your own beside this one | One command | [hack.md](docs/hack.md#give-it-another-name) |
 | Other colours. The editor tells you when a text cannot be read | Taste | [colours.md](docs/colours.md) |
-| Your own PC in 3D | Blender | [models.md](docs/models.md) |
 | Another language, or the names of your motherboard's sensors | One file | [improve.md](docs/improve.md) |
+| Your own PC in 3D | Blender, and a little patience | [models.md](docs/models.md) |
+| A new widget, a new part of the page, a new tool for the agent | An evening | [hack.md](docs/hack.md) |
+| Another name, and a project of your own beside this one | One command | [hack.md](docs/hack.md#give-it-another-name) |
 
-No hardware is needed to work on it. `py tools/show_machine.py` plays made-up PCs, from a Ryzen to a virtual machine.
+Under the lid there is Python with its standard library, C#, and plain JavaScript: no framework, no package manager, no build step for the page. You don't need the hardware either. `py tools/show_machine.py` plays made-up PCs, from a Ryzen to a virtual machine.
 
 ```mermaid
 flowchart LR
@@ -117,6 +126,8 @@ flowchart LR
   monitor --> widgets["Widgets"]
   monitor --> agents["AI agents"]
 ```
+
+Built something? [Show it](../../issues), even if it's held together with thermal paste. Built nothing, and just watched the colours glow? That counts too.
 
 ## What it can read
 

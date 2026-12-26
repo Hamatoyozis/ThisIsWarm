@@ -33,6 +33,10 @@ POLICY = (
 PAGE = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
+    **{
+        f"/{name}": (name, "image/svg+xml")
+        for name in ("icon.svg", "logo-on-dark.svg", "logo-on-light.svg")
+    },
 }
 SCRIPT = re.compile(r"/js/([a-z][a-z-]{0,39}\.js)")
 MODEL = re.compile(

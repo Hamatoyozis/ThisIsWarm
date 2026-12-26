@@ -8,8 +8,6 @@
      warm       a PC that goes from doing nothing to doing everything
      page       the top of the page
      compare    two measurements against each other, before and after the dust was blown out
-     share      shown where somebody shares a link to the project: 1280 by 640 and less than 1 MB,
-                as GitHub asks
 
    Needs Node.js 22 or later, Microsoft Edge or Chrome, and for the moving one ffmpeg. The browser
    shows no window, and it has an empty profile of its own. */
@@ -26,7 +24,6 @@ const PICTURES = {
   warm: { take: recordFilm, width: 1200, height: 640, scene: 'rest' },
   page: { take: takePage, width: 1400, height: 945, scene: 'game' },
   compare: { take: takeComparison, width: 1100, height: 900, scene: 'render', scale: 1.5 },
-  share: { take: takeShare, width: 1280, height: 640, scene: 'both' },
 };
 const picture = PICTURES[basename(out).match(/^[a-z]*/)[0]];
 if (!picture)
@@ -50,18 +47,6 @@ const COMPARE_STYLE = `
   main { margin: 0 !important; padding: 0 !important; max-width: none !important }
   #report { margin: 0 !important; border-radius: 0 !important; padding: 34px 40px !important }
   #r-old { margin: 0 !important; padding: 0 !important; border: 0 !important }`;
-const SHARE_STYLE = `
-  body > *:not(main), main > *:not(.top), #say, #badge, .facts, .goband, .tools, .scrub, #pick,
-  .scale { display: none !important }
-  .top { padding: 0 !important; min-height: 640px; align-items: center }
-  .read { padding-left: 64px; z-index: 2 }
-  #big { font-size: 190px !important }
-  #name { font-size: 74px; font-weight: 800; letter-spacing: -.02em; line-height: 1;
-    margin: 0 0 26px }
-  #mood { font-size: 34px !important; margin-top: 14px }
-  #line { font-size: 23px; line-height: 1.4; margin-top: 20px; max-width: 25em }`;
-const SHARE_LINE =
-  'Every heat sensor of your Windows PC, live and over time. Free and open. Nothing leaves it.';
 const FILM_STYLE = `
   #demo .pickone, #demo > .small, #d-dust, nav, .range, #h-look, .goband, .tools, .scrub, #pick {
     display: none !important }
@@ -217,23 +202,6 @@ async function takeComparison(send) {
   );
   const { x, y, width, height } = JSON.parse(box);
   await takePicture(send, out, 90, { x, y, width, height, scale: 1 });
-}
-
-async function takeShare(send) {
-  await addStyle(send, SHARE_STYLE);
-  await run(
-    send,
-    `{
-      const box = document.querySelector('.read > div');
-      const line = (id, textContent) =>
-        Object.assign(document.createElement('p'), { id, textContent });
-      box.prepend(line('name', 'ThisIsWarm'));
-      box.append(line('line', ${JSON.stringify(SHARE_LINE)}));
-      dispatchEvent(new Event('resize'));
-    }`,
-  );
-  await wait(3000);
-  await takePicture(send, out, 92);
 }
 
 async function recordFilm(send) {

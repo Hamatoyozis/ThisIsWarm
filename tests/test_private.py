@@ -14,9 +14,9 @@ from helpers import ROOT
 #: the last one is for files without an ending, such as LICENSE
 TEXT = set(
     ".py .mjs .js .cs .iss .html .css .md .toml .json .cmd .ps1 .xaml .manifest .yml .yaml"
-    " .txt".split()
+    " .txt .svg".split()
 ) | {""}
-PICTURES = {".png", ".jpg", ".gif", ".ico", ".bin"}
+PICTURES = {".png", ".jpg", ".gif", ".ico", ".bmp", ".bin"}
 FORBIDDEN = {
     "a user's folder": r"[A-Za-z]:[\\/]+Users[\\/]+(?!me\b|Public\b|<)[\w.-]+",
     "a mail address": r"[\w.+-]+@(?!example\.)[\w-]+\.[a-z]{2,}\b",

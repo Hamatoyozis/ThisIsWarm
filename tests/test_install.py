@@ -305,6 +305,8 @@ class OwnNameTest(unittest.TestCase):
                 if file.suffix == ".py":
                     compile(file.read_text(encoding="utf-8-sig"), file.name, "exec")
             self.assertNotEqual(self.installer_id(ROOT), self.installer_id(root))
+            page = (root / "web" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("<h1>OtherRig</h1>", page, "the logo is of the old name")
             example = (root / "config.example.json").read_text(encoding="utf-8")
             self.assertIn('"port": 48999', example)
 

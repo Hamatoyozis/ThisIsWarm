@@ -2,7 +2,6 @@
 
   py app/pictures.py                 every model that has layers in model/work/
   py app/pictures.py laptop          one model
-  py app/pictures.py --icon          the program's icon, app/icon.ico
 
 Needs Pillow (py -m pip install pillow). Only whoever makes a model needs it; tools/make_model.py
 runs it by itself. The layers go into the folder of the model, next to its board.bin: widget.json
@@ -75,37 +74,8 @@ def layers(name: str) -> None:
     print(f"{to.relative_to(ROOT)}: {len(out)} layers, {size // 1024} KB")
 
 
-def icon() -> None:
-    from PIL import Image, ImageDraw, ImageFilter
-
-    rgb = lambda h: tuple(int(h[i : i + 2], 16) for i in (1, 3, 5))  # noqa: E731
-    n = 512
-    out, shape, spot = (
-        Image.new("RGBA", (n, n), (0, 0, 0, 0)),
-        Image.new("L", (n, n), 0),
-        Image.new("RGB", (n, n), rgb("#1e1470")),
-    )
-    ImageDraw.Draw(shape).rounded_rectangle((8, 8, n - 8, n - 8), 120, fill=255)
-    draw = ImageDraw.Draw(spot)
-    for r, c in [
-        (236, "#33197a"),
-        (206, "#5f219f"),
-        (174, "#a6249a"),
-        (140, "#dd2f6e"),
-        (106, "#ff6b35"),
-        (72, "#ffb52e"),
-        (38, "#fff3b0"),
-    ]:
-        draw.ellipse((276 - r, 268 - r, 276 + r, 268 + r), fill=rgb(c))
-    out.paste(spot.filter(ImageFilter.GaussianBlur(5)), mask=shape)
-    out.save(HERE / "icon.ico", sizes=[(s, s) for s in (16, 20, 24, 32, 40, 48, 64, 128, 256)])
-
-
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--icon"]:
-        icon()
-    else:
-        for folder in sys.argv[1:] or sorted(
-            p.parent.name for p in (ROOT / "model" / "work").glob("*/raw.json")
-        ):
-            layers(folder)
+    for folder in sys.argv[1:] or sorted(
+        p.parent.name for p in (ROOT / "model" / "work").glob("*/raw.json")
+    ):
+        layers(folder)

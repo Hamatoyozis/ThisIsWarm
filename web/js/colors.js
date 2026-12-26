@@ -44,6 +44,8 @@ export function wearTheme(next) {
   root.style.colorScheme = isDark() ? 'dark' : 'light';
   root.style.setProperty('--iron', gradient(theme.heat, 'to top'));
   if (bad) root.style.setProperty('--on-bad', textOn(fromHex(bad)));
+  const logo = document.getElementById('logo'); // a project with another name has none
+  if (logo) logo.src = isDark() ? 'logo-on-dark.svg' : 'logo-on-light.svg';
 }
 
 export const isDark = () => luminance(fromHex(theme.colors.bg)) < 0.3;
