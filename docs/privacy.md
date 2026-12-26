@@ -2,16 +2,16 @@
 
 [Using the program](use.md) · [Security](../SECURITY.md)
 
-**In short:** it knows how warm your PC is and which programs run on it. It keeps that on your PC and tells nobody.
+**In short:** it knows how warm your PC is and which programs run on it. It keeps that on your PC and sends nothing out by itself.
 
 ## What leaves the PC
 
-Nothing. There is no account, no telemetry, no crash report, no check for updates, and no lookup of revoked signatures.
+Nothing by itself, unless you connect something or ask it to open a link. There is no account, no telemetry, no crash report, no check for updates, and no lookup of revoked signatures.
 The page and the MCP server answer only to `127.0.0.1`, which is the PC itself, and refuse a request that another web site sends through your browser.
 
 `127.0.0.1` belongs to the whole PC, and not to one account. While another person is signed in to the same PC, their programs can open this page too, and see and do almost everything that you can. On a PC that you share with somebody you do not trust, close ThisIsWarm before you switch accounts. [More about it](../SECURITY.md#what-to-expect-of-this-program).
 
-Three things open something outside, and only when you press them: a link that you click, the button that installs the PawnIO driver, and an agent that you connect yourself, which sees what the page shows.
+Three things reach outside, and only when you choose them: a link that you click, the button that installs the PawnIO driver, and an AI agent or another tool that you connect yourself, which sees what the page shows and may send it wherever that tool runs.
 
 ## What is kept
 

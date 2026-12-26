@@ -19,7 +19,7 @@ No dates. This is a list of directions, not a closed plan: everybody is welcome 
 ## Mobile and IoT
 
 - **Phones, tablets and small screens:** viewing your PC comfortably on mobile, an app for Android or iPhone, or a spare phone or tiny screen on the desk or inside the case, with [a careful way to reach the PC](docs/faq.md#can-i-watch-my-pc-from-my-phone) without exposing your list of programs to the network
-- **IoT devices and sensors of all kinds:** room thermometers, smart plugs and power meters, water-cooling controllers, 3D printers, microcontrollers such as ESP32, and anything else that measures or reacts to heat. Bring external readings in (starting from [small files in `own/`](docs/hack.md#a-sensor-of-your-own-without-code)) or send the PC's heat out to screens, lamps and gadgets
+- **IoT devices and sensors of all kinds:** room thermometers, smart plugs and power meters, water-cooling controllers, 3D printers, microcontrollers such as ESP32, and anything else that measures or reacts to heat. Bring external readings in (starting from [small files in `data/own/`](docs/hack.md#a-sensor-of-your-own-without-code)) or send the PC's heat out to screens, lamps and gadgets
 - **Home automation and dashboards:** readings in the form that Home Assistant, Prometheus and MQTT tools take. [A good first thing to build](docs/hack.md#things-somebody-should-build)
 
 ## Also on the list

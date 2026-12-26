@@ -27,7 +27,7 @@ cd ThisIsWarm
 .\ThisIsWarm.exe
 ```
 
-`build.cmd` fetches the sensor libraries (6.6 MB, checked by SHA-256) and builds two small programs with the compiler that Windows already has. The widgets appear on the desktop, and the full page is at <http://127.0.0.1:48640/>.
+`build.cmd` fetches the sensor libraries (6.6 MB, checked by SHA-256) and builds two small programs with the compiler that Windows already has. The widgets appear on the desktop, and the full page is at `http://127.0.0.1:48640/`.
 
 > [!NOTE]
 > **At every start, Windows asks for an administrator's approval.** It is for the sensor reader, a small program that only reads: Windows lets nobody else near these sensors. You can say no, and [most of the monitor still works](#what-it-can-read). For the temperature of the processor it also needs the free, signed driver [PawnIO](https://pawnio.eu/): `winget install namazso.PawnIO`. ThisIsWarm says when the driver is missing, and never installs it by itself.
@@ -100,7 +100,7 @@ This is a free, open source project, and it isn't perfect. Our own PC runs hot, 
 | Windows 11, Ryzen, Radeon, Arc, laptops | Should be fine, but not tried on a real one yet | [Tell us how it went](docs/improve.md#your-pc-is-not-shown-well-send-a-report), in two clicks |
 | Mac, Linux, other devices | Not yet | [Half of the pieces don't mind](docs/faq.md#mac-linux-android). Servers, NAS boxes and single-board computers need the hardware half |
 | Mobile and small screens | Not yet | Android, iPhone, tablets, or a small screen on the desk: [the readings are plain JSON](docs/hack.md#your-numbers-in-other-programs), waiting for a view or an app |
-| IoT and home automation | Halfway there | [Files in `own/`](docs/hack.md#a-sensor-of-your-own-without-code) bring sensors in; Home Assistant, Prometheus, MQTT and ESP32 bridges are wide open |
+| IoT and home automation | Halfway there | [Files in `data/own/`](docs/hack.md#a-sensor-of-your-own-without-code) bring sensors in; Home Assistant, Prometheus, MQTT and ESP32 bridges are wide open |
 | Your toaster | Warm, but not supported | Surprise us |
 
 **Start small.** Anything that can write a number can be a sensor here, with no code at all. A thermometer in the room, for example:
