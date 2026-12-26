@@ -11,7 +11,7 @@ import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
 
-from .store import MINUTE, TEMPS_EVERY, connect, core_stats
+from .store import MINUTE, TEMPS_EVERY, connect, core_stats, one_reading, whole_reading
 
 RAW_SPAN = 360 * MINUTE  # a longer period is answered from the minutes
 NO_SOURCE = "nothing was recorded"
@@ -24,28 +24,30 @@ HEAT_METRICS = (
     *("cpu_power", "gpu_power", "cpu_load", "gpu_load"),
 )
 
-#: the time, the weight, and {column: (lowest, average, highest)}. A column is the name of a metric,
-#: "core:<n>" or the number of a channel.
-HeatRow = tuple[int, float, dict]
+#: the time, and {column: (lowest, average, highest, weight)}. A column is the name of a metric,
+#: "core:<n>" or the number of a channel. The weight is how many samples the average is made of, or
+#: how many seconds it covers for a channel.
+HeatRow = tuple[int, dict]
 
 
 def _parts(metrics: list[str]) -> str:
-    return ", ".join(f"{m}_min, {m}_avg, {m}_max" for m in metrics)
-
-
-def _summary(metrics: list[str]) -> str:
-    """The parts of many rows in one; an average counts as often as its row has samples."""
+    """Of the table minutes. Until version 0.1.1 it had only the number of all the samples."""
     return ", ".join(
-        f"""min({m}_min) {m}_min,
-            round(sum({m}_avg * n) / sum(CASE WHEN {m}_avg IS NULL THEN 0 ELSE n END), 2) {m}_avg,
-            max({m}_max) {m}_max"""
+        f"""{m}_min, {m}_avg, {m}_max,
+            CASE WHEN {m}_avg IS NULL THEN 0 ELSE coalesce({m}_n, n) END {m}_n"""
         for m in metrics
     )
 
 
-def _three(value: float | list) -> tuple:
-    """A sensor that did not move in a minute is stored as one number."""
-    return tuple(value) if isinstance(value, list) else (value, value, value)
+def _summary(metrics: list[str]) -> str:
+    """The parts of many rows in one; an average counts as often as it has readings."""
+    return ", ".join(
+        f"""min({m}_min) {m}_min,
+            round(sum({m}_avg * {m}_n) / sum({m}_n), 2) {m}_avg,
+            max({m}_max) {m}_max,
+            coalesce(sum({m}_n), 0) {m}_n"""
+        for m in metrics
+    )
 
 
 class History:
@@ -86,7 +88,9 @@ class History:
 
     def _rows(self, metrics: list[str], start: int, end: int) -> tuple[str, list, str]:
         """The query for a period, its arguments, and how fine it is."""
-        same = ", ".join(f"{m} {m}_min, {m} {m}_avg, {m} {m}_max" for m in metrics)
+        same = ", ".join(
+            f"{m} {m}_min, {m} {m}_avg, {m} {m}_max, {m} IS NOT NULL {m}_n" for m in metrics
+        )
         samples = f"SELECT ts, 1 n, {same} FROM samples WHERE ts>=? AND ts<?"
         if self._use_samples(start, end):
             return samples, [start, end], EVERY_SAMPLE
@@ -138,6 +142,7 @@ class History:
                 "avg": found[f"{m}_avg"],
                 "max": highest,
                 "max_at": at,
+                "samples": found[f"{m}_n"],
             }
         return out
 
@@ -147,16 +152,17 @@ class History:
         if not self._use_samples(start, end):
             cut = self._end_of_minutes(start, end)
             minutes = self.con.execute(
-                "SELECT cores FROM minutes WHERE ts>? AND ts<? AND cores IS NOT NULL",
+                "SELECT n, cores FROM minutes WHERE ts>? AND ts<? AND cores IS NOT NULL",
                 (start - MINUTE, cut),
             )
             for row in minutes:
                 cores = json.loads(row["cores"])
-                rows.append((cores["avg"], cores["min"], cores["max"]))
+                samples = cores.get("samples") or [row["n"]] * len(cores["avg"])
+                rows.append((cores["avg"], cores["min"], cores["max"], samples))
         samples = self.con.execute(
             "SELECT cores FROM samples WHERE ts>=? AND ts<? AND cores IS NOT NULL", (cut, end)
         )
-        rows += [(json.loads(row["cores"])["t"], None, None) for row in samples]
+        rows += [one_reading(json.loads(row["cores"])["t"]) for row in samples]
         return core_stats(rows)
 
     def peaks(self, kind: str, start: int, end: int, limit: int) -> list[dict]:
@@ -195,6 +201,16 @@ class History:
         )
         return found is not None
 
+    def gpu_cards(self, start: int, end: int) -> list[dict]:
+        """Which card was the main one in a period, and since when: more than one after a change."""
+        before = self._one(
+            "SELECT ts, card FROM gpu_card WHERE ts<=? ORDER BY ts DESC LIMIT 1", (start,)
+        )
+        changes = self.con.execute(
+            "SELECT ts, card FROM gpu_card WHERE ts>? AND ts<? ORDER BY ts", (start, end)
+        )
+        return [dict(row) for row in ([before] if before else []) + changes.fetchall()]
+
     def last_sample(self) -> dict | None:
         row = self._one("SELECT * FROM samples ORDER BY ts DESC LIMIT 1")
         return dict(row) if row else None
@@ -210,8 +226,8 @@ class History:
     def channels(self) -> list[dict]:
         return [dict(row) for row in self.con.execute("SELECT * FROM channels ORDER BY id")]
 
-    def extra(self, channel: int, start: int, end: int) -> list[tuple[int, float, float, float]]:
-        """(minute, min, avg, max) of one sensor.
+    def extra(self, channel: int, start: int, end: int) -> list[tuple]:
+        """(minute, min, avg, max, for how many seconds it answered) of one sensor.
 
         A minute that only partly overlaps the period is included whole.
         """
@@ -223,7 +239,8 @@ class History:
         for row in rows:
             value = row["value"]
             if value is not None:
-                out.append((row["ts"], *_three(json.loads(value) if type(value) is str else value)))
+                stored = json.loads(value) if type(value) is str else value
+                out.append((row["ts"], *whole_reading(stored)))
         return out
 
     def known_columns(self) -> tuple[int, set[str]]:
@@ -256,28 +273,36 @@ class History:
         """
         cut = start if raw else self._end_of_minutes(start, end)
         if not raw:
-            yield from self._heat_of_minutes(start, cut)
+            for ts, _, values in self._heat_of_minutes(start, cut):
+                yield ts, values
         yield from self._heat_of_samples(cut, end)
         yield from self._heat_of_others(start, end, raw)
 
     def closed_minutes(self, start: int, end: int) -> Iterator[HeatRow]:
-        """Every minute that is closed, with all of its sensors together in one row."""
+        """Every minute that is closed, with all of its sensors together in one row.
+
+        A sensor that answered in less than half of a minute did not measure that minute.
+        """
         others = self.con.execute(
             "SELECT ts, data FROM extras WHERE ts>? AND ts<? ORDER BY ts", (start - MINUTE, end)
         )
         other = next(others, None)
-        for ts, weight, values in self._heat_of_minutes(start, end):
+        for ts, samples, values in self._heat_of_minutes(start, end):
+            measured = {column: four for column, four in values.items() if four[3] * 2 >= samples}
             while other and other["ts"] < ts:
                 other = next(others, None)
             if other and other["ts"] == ts:
-                values |= self._other_values(other)
-            yield ts, weight, values
+                found = self._other_values(other).items()
+                measured |= {channel: four for channel, four in found if four[3] >= 30}
+            yield ts, measured
 
     @staticmethod
     def _other_values(row: sqlite3.Row) -> dict:
-        return {int(number): _three(value) for number, value in json.loads(row["data"]).items()}
+        found = json.loads(row["data"]).items()
+        return {int(number): whole_reading(value) for number, value in found}
 
-    def _heat_of_minutes(self, start: int, end: int) -> Iterator[HeatRow]:
+    def _heat_of_minutes(self, start: int, end: int) -> Iterator[tuple[int, int, dict]]:
+        """The time, the number of samples, and what a HeatRow has."""
         rows = self.con.execute(
             f"""SELECT ts, n, cores, {_parts(HEAT_METRICS)} FROM minutes
                 WHERE ts>? AND ts<? ORDER BY ts""",
@@ -285,15 +310,17 @@ class History:
         )
         for row in rows:
             values = {
-                m: (row[f"{m}_min"], row[f"{m}_avg"], row[f"{m}_max"])
+                m: (row[f"{m}_min"], row[f"{m}_avg"], row[f"{m}_max"], row[f"{m}_n"])
                 for m in HEAT_METRICS
                 if row[f"{m}_avg"] is not None
             }
             if row["cores"]:
                 cores = json.loads(row["cores"])
-                for core, three in enumerate(zip(cores["min"], cores["avg"], cores["max"])):
-                    if three[1] is not None:
-                        values[f"core:{core}"] = three
+                samples = cores.get("samples") or [row["n"]] * len(cores["avg"])
+                fours = zip(cores["min"], cores["avg"], cores["max"], samples)
+                for core, four in enumerate(fours):
+                    if four[1] is not None:
+                        values[f"core:{core}"] = four
             yield row["ts"], row["n"], values
 
     def _heat_of_samples(self, start: int, end: int) -> Iterator[HeatRow]:
@@ -303,12 +330,18 @@ class History:
             (start, end),
         )
         for row in rows:
-            values = {m: _three(row[m]) for m in HEAT_METRICS if row[m] is not None}
+            values = {m: row[m] for m in HEAT_METRICS}
             if row["cores"]:
-                for core, temp in enumerate(json.loads(row["cores"])["t"]):
-                    if temp is not None:
-                        values[f"core:{core}"] = _three(temp)
-            yield row["ts"], 1, values
+                temps = json.loads(row["cores"])["t"]
+                values |= {f"core:{core}": temp for core, temp in enumerate(temps)}
+            yield (
+                row["ts"],
+                {
+                    column: (value, value, value, 1)
+                    for column, value in values.items()
+                    if value is not None
+                },
+            )
 
     def _heat_of_others(self, start: int, end: int, raw: bool) -> Iterator[HeatRow]:
         """A row every 5 seconds where there is one, and the minutes before that."""
@@ -322,7 +355,7 @@ class History:
             "SELECT ts, data FROM extras WHERE ts>? AND ts<? ORDER BY ts", (start - MINUTE, cut)
         )
         for row in minutes:
-            yield max(row["ts"], start), 60, self._other_values(row)
+            yield max(row["ts"], start), self._other_values(row)
         temps = self.con.execute(
             "SELECT ts, data FROM temps WHERE ts>=? AND ts<? ORDER BY ts", (cut, end)
         )
@@ -330,7 +363,8 @@ class History:
         for row in temps:
             seconds = 1.0 if before is None else min(TEMPS_EVERY, row["ts"] - before) / 1000
             before = row["ts"]
-            yield row["ts"], seconds, self._other_values(row)
+            found = json.loads(row["data"]).items()
+            yield row["ts"], {int(c): (value, value, value, seconds) for c, value in found}
 
     # -- jobs, alerts, findings, data -----------------------------------------
 

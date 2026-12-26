@@ -63,7 +63,7 @@ LINES: tuple[tuple[float, str, tuple[str, ...]], ...] = (
         92,
         "hot",
         (
-            N("This is fine."),
+            N("My heatsink and I need to talk."),
             N("Is it me, or is it hot in here?"),
             N("You could fry an egg on me. Please don't."),
             N("My fans asked for a raise."),
@@ -75,7 +75,7 @@ LINES: tuple[tuple[float, str, tuple[str, ...]], ...] = (
         "fire",
         (
             N("This is not warm. This is lava."),
-            N("Everything is fine. Everything. Is. Fine."),
+            N("I have stopped counting degrees. It's better this way."),
             N("Somebody open a window. A real one."),
             N("Next stop: the Sun."),
             N("If anybody needs me, I'm in the freezer."),

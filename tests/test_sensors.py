@@ -377,6 +377,9 @@ class OwnTest(Base):
             ["/own/room", "The room", "Temperature", 31.0],
         ]
         self.assertEqual([row[:4] for row in ask("get_sensors")["own"]["rows"]], rows)
+        # The name of a sensor of one's own may be private, so the report leaves it out.
+        self.assertNotIn("room", json.dumps(service.hardware_report()))
+        self.assertIn("own_room", json.dumps(service.hardware_report({"own": True})))
         said = [(row["title"], row["worst"], row["unit"]) for row in ask("get_alerts")["alerts"]]
         self.assertEqual(said, [("The room is hot", 31.0, "°C")])
 

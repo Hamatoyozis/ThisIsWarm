@@ -1,6 +1,8 @@
 # readings, programs and settings of the PC it runs on
 /data/
 /config.json
+/my-pc.json
+/hardware-report*.json
 
 # downloaded or built
 /vendor/

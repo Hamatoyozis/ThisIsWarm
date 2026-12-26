@@ -8,6 +8,7 @@ here, and write what is right for it.
 import copy
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -166,6 +167,53 @@ class HardwareTest(unittest.TestCase):
         self.assertEqual(main.order(cards)[0]["name"], "Big")
         self.assertEqual(hardware.MainCard("small").order(cards)[0]["name"], "Small")
         self.assertEqual(main.order([]), [])
+
+    def test_a_card_that_does_not_answer_keeps_its_place(self):
+        """Its history does not go on with the readings of another card."""
+        inside = {"id": "/a", "name": "Inside", "integrated": True, "mem_total_mb": 30000}
+        big = {"id": "/c", "name": "NVIDIA Big", "integrated": False, "mem_total_mb": 8000}
+        main = hardware.MainCard()
+        self.assertEqual(main.order([inside, {**big, "temp": 60}])[0]["temp"], 60)
+        silent, other = main.order([inside])
+        self.assertEqual((silent["name"], silent["temp"], silent["silent"]), (big["name"], None, 1))
+        self.assertEqual(other, inside)
+        self.assertEqual(main.order([inside, big])[0], big)
+        # the same card, as another source calls it
+        renamed = {**big, "id": "/d", "name": "Big"}
+        self.assertEqual(main.order([inside, renamed]), [renamed, inside])
+        self.assertEqual(hardware.MainCard().order([inside]), [inside])
+
+        data = copy.deepcopy(MACHINES["ryzen-two-cards"])
+        with Machine(data) as machine:
+            before = machine.service.current()
+            parts = data["reader"]["hardware"]
+            parts[:] = [part for part in parts if part["type"] != "GpuNvidia"]
+            data["nvidia"] = {"ok": False, "reason": "the driver restarts"}
+            machine.collector._sample(**report.replay(data))
+            now = machine.service.current()
+            gone = [card["name"] for card in now["gpus"]]
+            self.assertEqual(gone, [card["name"] for card in before["gpus"]])
+            self.assertFalse(now["gpu"]["temp"]["available"])
+            self.assertIn("does not answer now", now["gpu"]["temp"]["reason"])
+            self.assertEqual(now["gpus"][1]["temp"], before["gpus"][1]["temp"])
+            seen = machine.service.history({"metrics": "gpu_temp", "minutes": 5})
+            self.assertEqual(seen["metrics"]["gpu_temp"]["min"], before["gpu"]["temp"]["value"])
+            self.assertNotIn("graphics_cards", seen)
+            self.assertIn("gpu", [row["id"] for row in machine.service.heat_report()["sensors"]])
+
+    def test_another_main_card_is_told(self):
+        data = MACHINES["ryzen-two-cards"]
+        with Machine(data) as machine:
+            first, second = [card["name"] for card in machine.service.current()["gpus"]]
+            machine.collector.main_card = hardware.MainCard(second)
+            machine.collector._sample(**report.replay(data))
+            time.sleep(0.005)  # an answer ends just before the moment of the question
+            seen = machine.service.history({"metrics": "gpu_temp", "minutes": 5})
+            names = [hardware.card_model(name) for name in (first, second)]
+            self.assertEqual([card["name"] for card in seen["graphics_cards"]], names)
+            self.assertIn("more than one card", seen["graphics_cards_note"])
+            only_cpu = machine.service.history({"metrics": "cpu_temp_max", "minutes": 5})
+            self.assertNotIn("graphics_cards", only_cpu)
 
     def test_every_row_of_a_second_card_has_its_own_key(self):
         """Also when the reader has the card's power, and only the driver has its temperature."""

@@ -211,7 +211,7 @@ class SensorList:
             keys = list(dict.fromkeys("/".join(parts) for parts in of_cards)) or [None]
         for number, key in enumerate(keys):
             card = self.cards[number] if number < len(self.cards) else {}
-            is_told = not self.cards or card.get("temp") is not None
+            is_told = not card or card.get("temp") is not None or card.get("silent")
             if number == 0 and has_main and is_told:
                 self._add_main_chip(card)
             for channel in self.channels:

@@ -31,6 +31,12 @@ JOB_METRICS = [
 MEASUREMENTS = 6  # how many of the last ones the page gets
 
 
+OTHER_CARD = (
+    "the main graphics card was not the same one during this whole period, so its numbers here"
+    " belong to more than one card"
+)
+
+
 def _extremes(values: dict) -> dict:
     """What History.stats says of one metric, with a time that people read."""
     return {
@@ -70,13 +76,16 @@ class Past(Base):
             series = r.series(wanted, start, end, points) if points else None
             cores = r.cores(start, end) if args.get("per_core") else None
             cpu = r.cpu_source(start, end)
+            cards = r.gpu_cards(start, end)
         out = {
             "from": iso(start),
             "to": iso(end),
             "coverage": self._coverage(stats["samples"], start, end),
             "resolution": stats["resolution"],
-            "metrics": {name: self._metric(name, stats["metrics"][name], cpu) for name in wanted},
+            "metrics": self._metrics(wanted, stats, cpu),
         }
+        if any(name.startswith("gpu_") for name in wanted):
+            out |= self._if_cards_changed(cards)
         if cores is not None:
             out["per_core"] = {"unit": "°C", "source": cpu, "available": bool(cores), "rows": cores}
         if series:
@@ -92,16 +101,33 @@ class Past(Base):
             }
         return out
 
-    def _metric(self, name: str, values: dict, cpu: str) -> dict:
-        unit, _, description = METRICS[name]
-        about = {
-            "unit": unit,
-            "source": self._metric_source(name, cpu),
-            "description": description,
+    def _metrics(self, names: list[str], stats: dict, cpu: str) -> dict:
+        out = {}
+        for name in names:
+            unit, _, description = METRICS[name]
+            values = stats["metrics"][name]
+            about = {
+                "unit": unit,
+                "source": self._metric_source(name, cpu),
+                "description": description,
+            }
+            if values["max"] is None:
+                out[name] = about | unavailable(NOTHING_STORED)
+                continue
+            out[name] = {**about, "available": True, **_extremes(values)}
+            if values["samples"] < 0.95 * stats["samples"]:
+                percent = round(100 * values["samples"] / stats["samples"], 1)
+                out[name]["note"] = f"it gave a reading in only {percent}% of the samples"
+        return out
+
+    @staticmethod
+    def _if_cards_changed(cards: list[dict]) -> dict:
+        if len(cards) < 2:
+            return {}
+        return {
+            "graphics_cards": [{"since": iso(row["ts"]), "name": row["card"]} for row in cards],
+            "graphics_cards_note": OTHER_CARD,
         }
-        if values["max"] is None:
-            return about | unavailable(NOTHING_STORED)
-        return {**about, "available": True, **_extremes(values)}
 
     def peaks(self, args: dict | None = None) -> dict:
         args = args or {}
@@ -113,6 +139,7 @@ class Past(Base):
         with self._reader() as r:
             rows = r.peaks(kind, start, end, limit)
             source = r.cpu_source(start, end) if kind == "cpu" else self._gpu_source()
+            cards = r.gpu_cards(start, end) if kind == "gpu" else []
         note = "programs by CPU use in the seconds before that moment"
         if kind == "gpu":
             note += ". This does not show who used the GPU"
@@ -123,6 +150,7 @@ class Past(Base):
             "meaning": "the hottest moment of each 10-minute window, hottest first",
             "source": source,
             "programs_note": note,
+            **self._if_cards_changed(cards),
             "peaks": [self._peak(row) for row in rows],
         }
 
@@ -138,6 +166,7 @@ class Past(Base):
             sensors = self.heat.sensors(r, live)
             seen = self.heat.period(r, sensors, start, end, points or 1)
             compared = self.heat.compare(r, sensors, max(start, end - DAY * 60_000), end)
+            cards = r.gpu_cards(start, end)
         now = self.heat.now(sensors, live)
         change = compared.pop("change", {})
         out = {
@@ -153,6 +182,7 @@ class Past(Base):
             },
             "note": "name_is_certain=false: the motherboard's chip gives numbers only, and the name"
             f" comes from the board's file and was not confirmed. {ROOM}",
+            **self._if_cards_changed(cards),
         }
         if points:
             series = seen["series"]

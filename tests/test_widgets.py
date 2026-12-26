@@ -306,10 +306,11 @@ class PicturesTest(unittest.TestCase):
         self.assertIn("the load, 44%", says["CPU"])
         self.assertIn("1: 31%", says["Cores"])
 
-    def test_without_the_sensor_reader(self):
+    @staticmethod
+    def without_its_readings(missing: str, message: str) -> dict:
         prepared = answers()
         now = prepared["current"]
-        now["pc"].update(missing="reader_off", message="The sensor reader is not running.")
+        now["pc"].update(missing=missing, message=message)
         now["cpu"].update(
             temp_max=reading(None, "°C"),
             package_power=reading(None, "W"),
@@ -317,11 +318,24 @@ class PicturesTest(unittest.TestCase):
         )
         now["sensors"] = {"available": False}
         now["heat"] = [place for place in now["heat"] if place["group"] in ("gpu", "disk")]
-        says = self.words(prepared)
+        return prepared
+
+    def test_while_the_sensor_reader_is_off(self):
+        """It comes back, so every widget waits for it."""
+        message = "The sensor reader is not running."
+        says = self.words(self.without_its_readings("reader_off", message))
         self.assertIn("no temperature reading", says["CPU"])
-        self.assertIn("The sensor reader is not running.", says["CPU"])
+        self.assertIn(message, says["CPU"])
         self.assertIn("no reading of the cores", says["Cores"])
         self.assertIn("no reading of the fans", says["Fans"])
+        self.assertTrue(says["Graphics card"].startswith("52°"))
+
+    def test_a_copy_without_the_sensor_reader(self):
+        """Nobody will ever fill the fans and the cores, so they are not offered."""
+        message = "This copy has no sensor reader."
+        prepared = self.without_its_readings("no_reader", message)
+        says = self.words(prepared, widgets=self.ON_A_DESKTOP - {"fans", "cores"})
+        self.assertIn(message, says["CPU"])
         self.assertTrue(says["Graphics card"].startswith("52°"))
 
     def test_when_the_monitor_is_off(self):

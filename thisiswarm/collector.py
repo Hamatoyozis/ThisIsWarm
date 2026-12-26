@@ -140,7 +140,9 @@ class Collector(threading.Thread):
         cpu = hw.processor(hardware, backup, windows)
         cards = self.main_card.order(hw.cards(hardware, nvidia))
         disks = hw.fill_disks(disks, hardware)
-        if cards:
+        if cards and cards[0].get("silent"):
+            gpu = {**cards[0], "ok": False, "reason": f"{cards[0]['name']} does not answer now"}
+        elif cards:
             gpu = {"ok": True, **cards[0]}
         else:
             reason = nvidia.get("reason") or "none was found"
@@ -156,6 +158,7 @@ class Collector(threading.Thread):
             **self._disk_values(disks),
         }
         if gpu["ok"]:
+            sample["gpu_card"] = hw.card_model(gpu["name"])
             for name in ("temp", "load", "power", "clock", "fan"):
                 sample[f"gpu_{name}"] = gpu[name]
 

@@ -3,7 +3,7 @@
 It lets somebody add support for a PC that they do not have. A report that is saved in
 tests/machines becomes a test, so that support stays. It holds models of parts and readings.
 Whatever could tell whose PC it is (serial numbers, device paths, names of a person or of the PC) is
-taken out here.
+taken out here, and so are the sensors of one's own: their names were chosen by a person.
 """
 from __future__ import annotations
 
@@ -128,9 +128,11 @@ def _temperature(sensor: dict, now: dict) -> dict:
     }
 
 
-def build(pc: dict, live: dict, sensors: list[dict], now: dict) -> dict:
-    """live: the last sample of the collector. sensors, now: the list of heat.py, its readings."""
+def build(pc: dict, live: dict, sensors: list[dict], now: dict, *, with_own: bool = False) -> dict:
+    """live: the last sample of the collector. sensors, now: the list of heat.py, its readings.
+    with_own: also the temperatures from the folder own."""
     windows = live["windows"]
+    sensors = [sensor for sensor in sensors if with_own or sensor["group"] != "own"]
     return clean(
         {
             "format": FORMAT,

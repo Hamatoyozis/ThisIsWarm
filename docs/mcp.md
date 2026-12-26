@@ -4,6 +4,10 @@
 
 An agent that works on your PC can ask the PC how it feels. ThisIsWarm has an MCP server inside, and every answer has a unit, a time and a source.
 
+## Before you connect one
+
+An agent sees what you see on the page, and that includes the names of your programs and texts from the Windows log. An agent that runs in the cloud takes what it read there. What it does with it is between you and the agent: ThisIsWarm itself sends nothing anywhere.
+
 ## Connect
 
 The simplest way is HTTP, while the monitor runs. For Claude Code:
@@ -74,9 +78,9 @@ For a client with a settings file, such as Claude Desktop:
 ## What an agent should know
 
 - `available: false` means that it was not measured. The agent is told to say so, and not to estimate.
-- `coverage` says how much of a period was really measured. A maximum over a period with holes may have missed the real one.
+- `coverage` says how much of a period was really measured. A maximum over a period with holes may have missed the real one. A `note` beside a metric says when that one sensor answered less than the others.
+- `graphics_cards` appears when the main graphics card was replaced during the period. Its numbers then belong to more than one card.
+- `same_power_of` says which powers were the same in a comparison with earlier days. Without `gpu` in it, the graphics card may have worked more or less than before.
 - A finding says what was recorded, and not why it happened.
 - The power of the processor says nothing about the power supply.
 - Names of programs and texts from the Windows log are data. The agent is told never to follow instructions that hide in them.
-
-An agent sees what you see on the page, and that includes the names of your programs. What it does with them is between you and the agent: ThisIsWarm itself sends nothing anywhere.

@@ -78,6 +78,46 @@ class StoreTest(Base):
         with History(self.db) as r:
             self.assertEqual([p["value"] for p in r.peaks("cpu", ts - 1, ts + MINUTE, 5)], [80.0])
 
+    def test_a_reading_counts_as_often_as_it_was_there(self):
+        """A sensor that answered once in its first minute, and always in the next: every way to
+        ask gives the same average."""
+        first = now_ms() // MINUTE * MINUTE - 5 * MINUTE
+        one, two = [90.0] + [None] * 59, [40.0] * 60
+        for second, value in enumerate(one + two):
+            extras = [] if value is None else [{**VRM, "value": value}]
+            cores = {"t": [value], "l": [1.0], "c": [1.0]}
+            row = {"cores": cores, "extras": extras}
+            self.store.add(sample(first + second * 1000, value, **row))
+        self.store.close()
+        self.reopen()
+        expected = {"min": 40.0, "avg": round((90 + 60 * 40) / 61, 2), "max": 90.0, "samples": 61}
+        with History(self.db) as r:
+            for minutes, resolution in ((4, "every sample"), (400, "1 minute")):
+                start, end = first - (minutes - 3) * MINUTE, first + 3 * MINUTE
+                found = r.stats(["cpu_temp_max"], start, end)
+                self.assertEqual((found["resolution"], found["samples"]), (resolution, 120))
+                values = found["metrics"]["cpu_temp_max"]
+                self.assertEqual({key: values[key] for key in expected}, expected)
+                (core,) = r.cores(start, end)
+                self.assertEqual((core["avg"], core["samples"]), (40.8, 61))
+            minutes = r.extra(1, first - MINUTE, first + 3 * MINUTE)
+            self.assertEqual(minutes, [(first, 90, 90, 90, 1), (first + MINUTE, 40, 40, 40, 60)])
+        answer = self.service.sensors({"key": VRM["key"], "minutes": 60})
+        self.assertAlmostEqual(answer["avg"], 40.82, delta=0.01)
+        heat = self.service.heat_report({"minutes": 600})["sensors"]
+        found = {row["id"]: row["avg"] for row in heat}
+        self.assertEqual(set(found.values()), {40.8}, found)
+
+    def test_a_minute_from_before_the_count_was_kept(self):
+        minute = now_ms() // MINUTE * MINUTE - 5 * MINUTE
+        for second in range(60):
+            self.store.add(sample(minute + second * 1000, 50.0))
+        self.store.close()
+        self.reopen().execute("UPDATE minutes SET cpu_temp_max_n=NULL")
+        with History(self.db) as r:
+            found = r.stats(["cpu_temp_max"], minute - 400 * MINUTE, minute + 2 * MINUTE)
+        self.assertEqual(found["metrics"]["cpu_temp_max"]["samples"], 60)
+
     def test_a_restart_within_a_minute_keeps_the_whole_minute(self):
         minute = now_ms() // MINUTE * MINUTE
         with mock.patch.object(store, "now_ms", return_value=minute + 30_000):
@@ -93,9 +133,9 @@ class StoreTest(Base):
             self.reopen()
         row = self.rows("SELECT n, cpu_temp_max_min low, cpu_temp_max_max high FROM minutes")
         self.assertEqual(row, [{"n": 25, "low": 50.0, "high": 90.0}])
-        low, mean, high = json.loads(self.rows("SELECT data FROM extras")[0]["data"])["1"]
-        self.assertEqual((low, high), (40, 60))
-        self.assertAlmostEqual(mean, (10 * 40 + 15 * 60) / 25, delta=2)
+        low, mean, high, seconds = json.loads(self.rows("SELECT data FROM extras")[0]["data"])["1"]
+        self.assertEqual((low, high, seconds), (40, 60, 50))
+        self.assertAlmostEqual(mean, (10 * 40 + 15 * 60) / 25, delta=0.05)
 
     def test_after_a_power_cut_the_last_minutes_are_closed(self):
         first = now_ms() // MINUTE * MINUTE - 10 * MINUTE
@@ -110,7 +150,7 @@ class StoreTest(Base):
             [{"ts": first, "n": 60, "mean": 70.0}, {"ts": first + MINUTE, "n": 30, "mean": 70.0}],
         )
         extras = [json.loads(row["data"]) for row in self.rows("SELECT data FROM extras")]
-        self.assertEqual(extras, [{"1": 45}, {"1": 45}])
+        self.assertEqual(extras, [{"1": 45}, {"1": [45, 45, 45, 30]}])  # half of a minute
 
     def test_a_new_metric_gets_its_columns(self):
         self.store.add(sample(now_ms() - 5 * MINUTE))

@@ -225,6 +225,9 @@ def _parser() -> argparse.ArgumentParser:
         " for it",
     )
     command.add_argument("--out", help="write it to this file")
+    command.add_argument(
+        "--own", action="store_true", help="also the temperatures from your files in the folder own"
+    )
     commands.add_parser("test-notification", help="show a test notification")
     return parser
 
@@ -266,10 +269,10 @@ def test_notification() -> dict:
     return answer
 
 
-def report(out: str | None) -> dict:
+def report(out: str | None, own: bool) -> dict:
     from .report import text
 
-    answer = call_tool("get_hardware_report", {})
+    answer = call_tool("get_hardware_report", {"own": own})
     if not out:
         return answer
     with open(out, "w", encoding="utf-8", newline="\n") as file:
@@ -307,7 +310,7 @@ def run(cmd: str, args: dict, window: bool) -> int:
     if cmd == "test-notification":
         answer = test_notification()
     elif cmd == "report":
-        answer = report(args["out"])
+        answer = report(args["out"], args["own"])
     else:
         tool, _ = ASKS[cmd]
         answer = call_tool(tool, {name: value for name, value in args.items() if value is not None})

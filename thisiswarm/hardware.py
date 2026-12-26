@@ -501,28 +501,56 @@ def card_name(card: dict | None, n: int) -> str:
     return t("The graphics card") if n == 0 else t("Graphics card {0}", n + 1)
 
 
+def card_model(name: str) -> str:
+    """The name of a card, the same from every source: only some of them begin with NVIDIA."""
+    return name.strip().removeprefix("NVIDIA ")
+
+
 class MainCard:
     """Which card is 'the' graphics card.
 
-    It stays the same while the PC has the same cards, so that its history belongs to one card.
+    Its history belongs to one card. So another one takes its place only when a better card appears,
+    and not when this one does not answer for a while: then it is a card without readings, and
+    "silent" is True in it.
     """
+
+    #: what is still true about a card that does not answer
+    LASTING = {
+        *("id", "name", "maker", "integrated", "source", "power_of", "keys", "mem_total_mb"),
+        *("power_limit", "slowdown_temp", "shutdown_temp"),
+    }
 
     def __init__(self, wanted: str = "") -> None:
         self.wanted = wanted.strip().lower()  # a part of its name, from config.json
-        self.chosen: str | None = None
+        self.chosen: dict | None = None  # as it was in its last answer
+        self._rank_of_chosen: tuple = ()
         self._seen: set[str] = set()
 
     def _rank(self, card: dict) -> tuple[bool, bool, float]:
         is_wanted = bool(self.wanted) and self.wanted in f"{card['id']} {card['name']}".lower()
         return is_wanted, not card["integrated"], card["mem_total_mb"] or 0
 
+    def _is_chosen(self, card: dict) -> bool:
+        return card_model(card["name"]) == card_model(self.chosen["name"])
+
     def order(self, found: list[dict]) -> list[dict]:
         """The main card first, the rest in the order they were found."""
         ids = {card["id"] for card in found}
-        if found and ids != self._seen:
-            self._seen = ids
-            self.chosen = max(found, key=self._rank)["id"]
-        return sorted(found, key=lambda card: card["id"] != self.chosen)
+        for card in found:
+            if card["id"] not in self._seen:
+                self._seen.add(card["id"])
+                # The reader and the driver may call one card by two ids, one after the other.
+                is_same = self.chosen and self.chosen["id"] not in ids and self._is_chosen(card)
+                if is_same or self._rank(card) > self._rank_of_chosen:
+                    self.chosen, self._rank_of_chosen = card, self._rank(card)
+        if not found:
+            return []
+        main = next((card for card in found if card["id"] == self.chosen["id"]), None)
+        if main:
+            self.chosen = main
+            return [main, *(card for card in found if card is not main)]
+        silent = {key: self.chosen[key] if key in self.LASTING else None for key in self.chosen}
+        return [{**silent, "silent": True}, *found]
 
 
 # --------------------------------------------------------------------------

@@ -1,7 +1,8 @@
 """The history, in SQLite: what is kept, and the one writer. history.py reads it.
 
   samples      every reading, kept a few days
-  minutes      lowest, average and highest per minute, kept for months
+  minutes      lowest, average and highest per minute, and how many samples had a reading, kept for
+               months
   peaks        the hottest moment of every 10 minutes, with the busiest programs at that time
   extras       lowest, average and highest per minute of the other sensors (motherboard, fans,
                voltages), by channel number
@@ -9,6 +10,7 @@
                kept a few days
   channels     which sensor each channel number is
   cpu_source   when the CPU readings moved to another source
+  gpu_card     when the readings of the main graphics card moved to another card
   jobs         named periods that somebody marked, with a summary that is saved when the job ends
   alerts       when each alert began, when it ended and how far it went
   findings     what went wrong on this PC: one row for each problem, with its evidence
@@ -26,6 +28,7 @@ import itertools
 import json
 import logging
 import sqlite3
+import statistics
 import threading
 import time
 from collections import defaultdict
@@ -71,16 +74,19 @@ DAY = 1440 * MINUTE
 PEAK_EVERY = 10 * MINUTE
 TEMPS_EVERY = 5000
 FAST_FOR = 360 * MINUTE  # a job that somebody forgot to end does not fill the disk
+WHOLE = 55  # seconds; a sensor that answered for so long has answered for the whole minute
 
 SAMPLE_COLUMNS = {name: "REAL" for name in NAMES}
-MINUTE_COLUMNS = {f"{name}_{part}": "REAL" for name in NAMES for part in ("min", "avg", "max")}
+#: n: in how many samples of the minute there was a reading
+MINUTE_PARTS = {"min": "REAL", "avg": "REAL", "max": "REAL", "n": "INTEGER"}
+MINUTE_COLUMNS = {f"{name}_{part}": kind for name in NAMES for part, kind in MINUTE_PARTS.items()}
 
 
 def _columns(columns: dict[str, str]) -> str:
     return ", ".join(f"{name} {kind}" for name, kind in columns.items())
 
 
-VERSION = 1  # of the tables; a higher number in the file is from a newer program
+VERSION = 2  # of the tables; a higher number in the file is from a newer program
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS samples(
   ts INTEGER PRIMARY KEY, {_columns(SAMPLE_COLUMNS)}, cores TEXT);
@@ -94,6 +100,7 @@ CREATE TABLE IF NOT EXISTS channels(
   id INTEGER PRIMARY KEY, key TEXT UNIQUE, name TEXT, type TEXT, unit TEXT, hardware TEXT,
   hardware_type TEXT);
 CREATE TABLE IF NOT EXISTS cpu_source(ts INTEGER PRIMARY KEY, source TEXT);
+CREATE TABLE IF NOT EXISTS gpu_card(ts INTEGER PRIMARY KEY, card TEXT);
 CREATE TABLE IF NOT EXISTS jobs(
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, note TEXT, started INTEGER NOT NULL, ended INTEGER,
   summary TEXT);
@@ -159,26 +166,45 @@ def connect(path: Path, readonly: bool = False) -> sqlite3.Connection:
     return con
 
 
-def core_stats(rows: list[tuple[list, list | None, list | None]]) -> list[dict]:
-    """min, average and max per core. Each row is (averages, lowest, highest), with one value per
-    core; None for the last two when the row is a single reading."""
+#: what the cores were at one time: the averages, the lowest, the highest and the number of samples,
+#: each with one value per core
+CoreRow = tuple[list, list, list, list]
 
-    def values(part: int, core: int) -> list[float]:
-        lists = [row[part] for row in rows if row[part]]
-        return [each[core] for each in lists if core < len(each) and each[core] is not None]
 
+def one_reading(temps: list) -> CoreRow:
+    """The cores in a single sample."""
+    return temps, temps, temps, [1] * len(temps)
+
+
+def core_stats(rows: list[CoreRow]) -> list[dict]:
+    """min, average and max per core, and from how many samples."""
     out = []
     for core in range(max((len(row[0]) for row in rows), default=0)):
-        averages = values(0, core)
+        known = [
+            [part[core] for part in row]
+            for row in rows
+            if core < len(row[0]) and row[0][core] is not None
+        ]
+        samples = sum(n for *_, n in known)
         out.append(
             {
                 "core": core,
-                "min": min(values(1, core) or averages, default=None),
-                "avg": round(sum(averages) / len(averages), 1) if averages else None,
-                "max": max(values(2, core) or averages, default=None),
+                "min": min((low for _, low, _, _ in known), default=None),
+                "avg": round(sum(avg * n for avg, *_, n in known) / samples, 1) if known else None,
+                "max": max((high for _, _, high, _ in known), default=None),
+                "samples": samples,
             }
         )
     return out
+
+
+def whole_reading(stored: float | list) -> tuple[float, float, float, float]:
+    """What a sensor was in one minute: the lowest, the average, the highest, and for how many
+    seconds it answered. Store._close_extras writes it shorter."""
+    if not isinstance(stored, list):
+        return stored, stored, stored, 60
+    low, mean, high, *seconds = stored
+    return low, mean, high, *(seconds or (60,))
 
 
 def _insert(table: str, columns: list[str]) -> str:
@@ -212,8 +238,11 @@ class Store:
             row["id"] for row in self.con.execute("SELECT id FROM jobs WHERE ended IS NULL")
         }
         self.fast_until = now_ms() + FAST_FOR if self.open_jobs else 0
-        row = self.con.execute("SELECT source FROM cpu_source ORDER BY ts DESC LIMIT 1").fetchone()
-        self._cpu_source = row["source"] if row else None
+        #: where the readings come from now, for the tables that keep every change of it
+        self._origin = {}
+        for table in ("cpu_source", "gpu_card"):
+            row = self.con.execute(f"SELECT * FROM {table} ORDER BY ts DESC LIMIT 1").fetchone()
+            self._origin[table] = row[1] if row else None
         self._finish_minutes()
 
     # -- the file -----------------------------------------------------------
@@ -288,11 +317,12 @@ class Store:
         """Keeps one sample.
 
         sample: ts, the values of the metrics, cores {t, l, c}, top (the busiest programs),
-        extras (the other sensors), cpu_source.
+        extras (the other sensors), cpu_source, gpu_card.
         """
         ts = sample["ts"]
         with self.lock:
-            self._note_source(sample.get("cpu_source"), ts)
+            self._note_origin("cpu_source", sample.get("cpu_source"), ts)
+            self._note_origin("gpu_card", sample.get("gpu_card"), ts)
             cores = sample.get("cores")
             self._pending.append(
                 (ts, *(sample.get(name) for name in NAMES), as_json(cores) if cores else None)
@@ -309,10 +339,10 @@ class Store:
             for job in self.open_jobs:
                 self._peak(f"job:{job}", "cpu_temp_max", sample, 0)
 
-    def _note_source(self, source: str | None, ts: int) -> None:
-        if source and source != self._cpu_source:
-            self._cpu_source = source
-            self.con.execute(_insert("cpu_source", ["ts", "source"]), (ts, source))
+    def _note_origin(self, table: str, origin: str | None, ts: int) -> None:
+        if origin and origin != self._origin[table]:
+            self._origin[table] = origin
+            self.con.execute(f"INSERT OR REPLACE INTO {table} VALUES (?,?)", (ts, origin))
 
     def _keep_temps(self, ts: int, sensors: list[dict]) -> None:
         # half a second early is on time; a last time in the future means that the clock moved back
@@ -390,39 +420,50 @@ class Store:
         for name in NAMES:
             known = [row[name] for row in rows if row.get(name) is not None]
             mean = round(sum(known) / len(known), 2) if known else None
-            values += [min(known, default=None), mean, max(known, default=None)]
+            values += [min(known, default=None), mean, max(known, default=None), len(known)]
         temps = [row["cores"]["t"] for row in rows if row.get("cores")]
-        stats = core_stats([(t, None, None) for t in temps if any(v is not None for v in t)])
-        cores = {part: [core[part] for core in stats] for part in ("min", "avg", "max")}
+        stats = core_stats([one_reading(t) for t in temps if any(v is not None for v in t)])
+        cores = {part: [core[part] for core in stats] for part in ("min", "avg", "max", "samples")}
         self.con.execute(self._INSERT_MINUTE, [*values, as_json(cores) if stats else None])
         self._close_extras(minute, rows)
 
     def _close_extras(self, minute: int, rows: list[dict]) -> None:
-        """A sensor that did not move in this minute is one number instead of three."""
+        """[lowest, average, highest, seconds]. The seconds are left out when the sensor answered
+        for the whole minute, and then a sensor that did not move is one number."""
+        # From a reading to the next. After a power cut only every fifth second is still there.
+        times = [row["ts"] for row in rows if row["channels"]]
+        between = [after - before for before, after in itertools.pairwise(times)]
+        seconds = statistics.median(between) / 1000 if between else 1
         values = defaultdict(list)
         for row in rows:
             for channel, value in row["channels"].items():
                 values[channel].append(value)
         data = {
-            channel: (min(known), sum(known) / len(known), max(known))
+            channel: (min(known), sum(known) / len(known), max(known), len(known) * seconds)
             for channel, known in values.items()
         }
         stored = self.con.execute("SELECT data FROM extras WHERE ts=?", (minute,)).fetchone()
         if stored:  # the monitor was stopped and started again within this minute
-            before = sum(1 for row in rows if not row["channels"])
             for key, was in json.loads(stored["data"]).items():
-                low, mean, high = was if isinstance(was, list) else (was, was, was)
+                low, mean, high, known = whole_reading(was)
                 if now := data.get(int(key)):
-                    count = len(values[int(key)])
-                    mean = (mean * before + now[1] * count) / (before + count)
-                    low, high = min(low, now[0]), max(high, now[2])
-                data[int(key)] = (low, mean, high)
+                    mean = (mean * known + now[1] * now[3]) / (known + now[3])
+                    low, high, known = min(low, now[0]), max(high, now[2]), known + now[3]
+                data[int(key)] = (low, mean, high, known)
         if data:
             short = {
-                channel: low if low == high else [low, round(mean, self._digits[channel]), high]
-                for channel, (low, mean, high) in data.items()
+                channel: self._short_reading(*reading, self._digits[channel])
+                for channel, reading in data.items()
             }
             self.con.execute(_insert("extras", ["ts", "data"]), (minute, as_json(short)))
+
+    @staticmethod
+    def _short_reading(
+        low: float, mean: float, high: float, seconds: float, digits: int
+    ) -> float | list:
+        if seconds < WHOLE:
+            return [low, round(mean, digits), high, max(1, round(seconds))]
+        return low if low == high else [low, round(mean, digits), high]
 
     def flush(self) -> None:
         with self.lock:

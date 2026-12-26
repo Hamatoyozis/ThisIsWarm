@@ -14,6 +14,7 @@ import statistics
 import time
 from collections import defaultdict
 
+from .hardware import card_model
 from .history import History
 from .sensor_list import SensorList
 from .store import DAY, MINUTE, now_ms
@@ -51,8 +52,8 @@ class Spread:
         self.low, self.high = float("inf"), float("-inf")
         self.high_at: int | None = None
 
-    def add(self, ts: int, weight: float, reading: tuple) -> None:
-        low, average, high = reading
+    def add(self, ts: int, reading: tuple) -> None:
+        low, average, high, weight = reading
         self.total += average * weight
         self.weight += weight
         self.low = min(self.low, low)
@@ -87,19 +88,18 @@ class Minutes:
     def add(self, values: dict) -> None:
         self.count += 1
         for column, reading in values.items():
-            if reading[1] is not None:
-                self.sums[column] += reading[1]
-                self.counts[column] += 1
+            self.sums[column] += reading[1]
+            self.counts[column] += 1
 
     def average(self, column: str | int) -> float:
         return self.sums[column] / self.counts[column]
 
 
-def _add_step(steps: list, at: int, ts: int, weight: float, reading: tuple) -> None:
+def _add_step(steps: list, at: int, ts: int, reading: tuple) -> None:
     at = min(len(steps) - 1, max(0, at))
     if steps[at] is None:
         steps[at] = Spread()
-    steps[at].add(ts, weight, reading)
+    steps[at].add(ts, reading)
 
 
 def _averages(steps: list[Spread | None]) -> list[float | None]:
@@ -158,12 +158,12 @@ class Heat:
         columns |= {power: power for power in ("cpu_power", "gpu_power")}
         whole: dict[str, Spread] = {}
         steps = {sid: [None] * count for sid in columns.values()}
-        for ts, weight, values in r.heat_rows(start, end, raw):
+        for ts, values in r.heat_rows(start, end, raw):
             for column, reading in values.items():
                 sid = columns.get(column)
-                if sid is not None and reading[1] is not None:
-                    whole.setdefault(sid, Spread()).add(ts, weight, reading)
-                    _add_step(steps[sid], (ts - start) // step, ts, weight, reading)
+                if sid is not None:
+                    whole.setdefault(sid, Spread()).add(ts, reading)
+                    _add_step(steps[sid], (ts - start) // step, ts, reading)
         measured = [sensor["id"] for sensor in sensors if sensor["id"] in whole]
         return {
             "stats": {
@@ -203,6 +203,7 @@ class Heat:
                 "start": start,
                 "end": end,
                 **self.period(r, sensors, start, end, points),
+                "graphics_cards": r.gpu_cards(start, end),
                 "compare": self.compare(r, sensors, max(start, end - DAY), end),
             }
 
@@ -217,16 +218,32 @@ class Heat:
     # -- the same load, then and now ------------------------------------------
 
     @staticmethod
-    def _by_load(r: History, start: int, end: int) -> dict[tuple, Minutes]:
-        """The minutes of a period by their load: (kind, step of the power) -> Minutes.
+    def _with_this_card(cards: list[dict], start: int, end: int) -> list[tuple[int, int]]:
+        """The parts of a period in which the main graphics card was the one of today.
+
+        Another card heats the whole case in another way. A PC with two cards may show the second
+        one for a moment at every start, until the reader of the first one answers.
+        """
+        if len(cards) < 2:
+            return [(start, end)]
+        ends = [card["ts"] for card in cards[1:]] + [end]
+        return [
+            (max(start, -(-card["ts"] // MINUTE) * MINUTE), until)
+            for card, until in zip(cards, ends)
+            if card["card"] == cards[-1]["card"]
+        ]
+
+    @staticmethod
+    def _by_load(r: History, parts: list[tuple[int, int]]) -> dict[tuple, Minutes]:
+        """The minutes of some periods by their load: (kind, step of the power) -> Minutes.
 
         Only a minute whose load is the same as the minute before it counts, so that a chip still
         warming up or cooling down is left out.
         """
         out: dict[tuple, Minutes] = defaultdict(Minutes)
         previous: dict[str, tuple] = {}
-        nothing = (None, None, None)
-        for ts, _, values in r.closed_minutes(start, end):
+        nothing = (None, None, None, 0)
+        for ts, values in (row for part in parts for row in r.closed_minutes(*part)):
             cpu = values.get("cpu_power", nothing)[1]
             gpu = values.get("gpu_power", nothing)[1]
             loads = {}
@@ -278,24 +295,27 @@ class Heat:
 
     def compare(self, r: History, sensors: list[dict], start: int, end: int) -> dict:
         first = max(r.span()[0] or start, start - COMPARE_DAYS * DAY)
+        cards = r.gpu_cards(first, end)
+        parts = self._with_this_card(cards, first, end)
+        recent = [(max(a, start), b) for a, b in parts if b > start]
+        earlier = [(a, min(b, start)) for a, b in parts if a < start]
+        first = earlier[0][0] if earlier else start
         out = {
             "recent": [start, end],
             "earlier": [first, start],
-            "method": (
-                f"minutes with the same CPU power (steps of {CPU_STEP} W) and GPU power (steps of"
-                f" {GPU_STEP} W)"
-            ),
             "not_considered": ROOM,
         }
         not_available = {"available": False, "status": "not available"}
-        if start - first < 10 * MINUTE:
+        if sum(b - a for a, b in earlier) < 10 * MINUTE:
             reason = "there is no earlier history to compare with yet"
+            if len(cards) > 1:
+                reason = "there is no earlier history with this graphics card to compare with yet"
             return {**out, **not_available, "reason": reason}
-        new = self._by_load(r, start, end)
+        new = self._by_load(r, recent)
         old = self.cached(
-            ("by load", first // (10 * MINUTE), start // (10 * MINUTE)),
+            ("by load", first // (10 * MINUTE), start // (10 * MINUTE), len(earlier)),
             1800,
-            lambda: self._by_load(r, first, start),
+            lambda: self._by_load(r, earlier),
         )
         shared = [
             key
@@ -304,6 +324,14 @@ class Heat:
         ]
         out["cooling"] = self._cooling(new, old)
         out["minutes_compared"] = sum(new[key].count for key in shared)
+        # a load is (step of the CPU's power, step of the card's power or None)
+        has_gpu = bool(shared) and all(load[1] is not None for _, load in shared)
+        out["same_power_of"] = ["cpu", "gpu"] if has_gpu else ["cpu"]
+        out["method"] = f"minutes with the same CPU power, in steps of {CPU_STEP} W"
+        if has_gpu:
+            out["method"] += f", and the same GPU power, in steps of {GPU_STEP} W"
+        else:
+            out["method"] += ". The power of a graphics card was not measured in all of them"
         if out["minutes_compared"] < LEAST_MINUTES:
             reason = "too few minutes with the same load in both periods"
             return {**out, **not_available, "reason": reason}
@@ -334,23 +362,25 @@ class Heat:
         columns = {sensor["column"]: sensor["id"] for sensor in sensors}
         columns |= {load: load for load in LOADS}
         tracks: dict[str, Track] = defaultdict(lambda: Track(count))
-        for ts, weight, values in r.heat_rows(first, end, raw):
+        for ts, values in r.heat_rows(first, end, raw):
             for column, reading in values.items():
                 sid = columns.get(column)
-                if sid is None or reading[1] is None:
+                if sid is None:
                     continue
                 track = tracks[sid]
-                _add_step(track.steps, (ts - first) // step, ts, weight, reading)
+                _add_step(track.steps, (ts - first) // step, ts, reading)
                 if ts < start:
-                    track.before[(ts - first) // 10_000].add(ts, weight, reading)
+                    track.before[(ts - first) // 10_000].add(ts, reading)
                     continue
-                track.during.add(ts, weight, reading)
+                track.during.add(ts, reading)
                 if ts >= end - tail:
-                    track.end.add(ts, weight, reading)
+                    track.end.add(ts, reading)
 
         measured = {sid: track for sid, track in tracks.items() if track.during.weight}
-        order = [sensor["id"] for sensor in sensors if sensor["id"] in measured]
-        loads = [sid for sid in measured if sid in LOADS]
+        known = [sensor for sensor in sensors if sensor["id"] in measured]
+        order = [sensor["id"] for sensor in known]
+        loads = {sid: track for sid, track in measured.items() if sid in LOADS}
+        samples = max((track.during.weight for track in loads.values()), default=0)
         return {
             "unit": "°C",
             "before_means": "the minute before the start",
@@ -358,8 +388,18 @@ class Heat:
             "change_means": "end minus before",
             "not_considered": ROOM,
             "sensors": {sid: self._track_row(measured[sid], has_change=True) for sid in order},
-            "names": {s["id"]: s["name"] for s in sensors if s["id"] in measured},
-            "load": {sid: self._track_row(measured[sid], has_change=False) for sid in loads},
+            "names": {sensor["id"]: sensor["name"] for sensor in known},
+            # which part it was, so that another card or disk is never compared with it
+            "hardware": {
+                sensor["id"]: card_model(sensor["hardware"])
+                for sensor in known
+                if sensor["group"] in ("gpu", "disk") and sensor["hardware"]
+            },
+            "load": {
+                sid: self._track_row(track, has_change=False)
+                | {"percent_measured": round(100 * track.during.weight / samples)}
+                for sid, track in loads.items()
+            },
             "series": {
                 "first": first,
                 "step_ms": step,

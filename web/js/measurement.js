@@ -2,27 +2,16 @@
    changed since the minute before the start. */
 
 import { isBusy, run } from './actions.js';
-import { drawBars, drawLegend, drawLines } from './chart.js';
+import { drawBars, drawLegend, drawLines, empty } from './chart.js';
 import { largestOf } from './change.js';
+import { differences, loadInWords, loadsInWords, nameOf, REAL, sensorsOf } from './compare.js';
 import { choice, colorOf, sensorOf, sensors, state } from './state.js';
 import { $, average, el, tableHead } from './tools.js';
-import {
-  degrees,
-  MINUTE,
-  num,
-  quantity,
-  signed,
-  signedDegrees,
-  span,
-  stopwatch,
-  tr,
-  when,
-} from './words.js';
+import { degrees, MINUTE, num, signedDegrees, span, stopwatch, tr, when } from './words.js';
 
 /** The mark of a measurement from this button. The desktop program uses the same one, so that both
     control one measurement. */
 const MARK = 'page';
-const REAL = 2; // degrees
 
 let shown = null; // id of the measurement in the report, or null for the last one
 let against = null; // id of the one that it is compared with
@@ -119,14 +108,6 @@ export function drawReport() {
   drawComparison(now ? null : measurement, ended);
 }
 
-/** A sensor that is gone since the measurement still has the name that was kept with it. */
-const nameOf = (id, heat) => sensorOf(id)?.name ?? heat?.names?.[id] ?? id;
-
-function sensorsOf(heat) {
-  const order = (id) => sensors().findIndex((s) => s.id === id);
-  return Object.keys(heat.sensors).sort((a, b) => order(a) - order(b));
-}
-
 function drawRunning(measurement) {
   $('r-title').textContent = tr('Measuring now: {0}', measurement.name);
   $('r-say').textContent = tr(
@@ -156,7 +137,7 @@ function drawResult({ name, ts, duration_seconds, heat }) {
   $('r-title').textContent = rows.some((row) => row.value != null)
     ? resultTitle(name, warmer.length, cooler.length)
     : tr('{0}: there is no measurement from before the start to compare with', name);
-  $('r-say').textContent = resultInWords(rows, [...warmer, ...cooler], cameBack.length, heat.load);
+  $('r-say').textContent = resultInWords(rows, [...warmer, ...cooler], cameBack.length, heat);
   const short =
     duration_seconds < 180
       ? ` ${tr(
@@ -191,7 +172,7 @@ function resultTitle(name, warmer, cooler) {
   return tr('{0}: {1}', name, parts.join(', '));
 }
 
-function resultInWords(rows, changed, cameBack, load) {
+function resultInWords(rows, changed, cameBack, heat) {
   const largest = largestOf(changed);
   const hottest = rows.reduce((a, b) => (a && a.max >= b.max ? a : b), null);
   const parts = [
@@ -204,36 +185,9 @@ function resultInWords(rows, changed, cameBack, load) {
         cameBack,
       ),
     hottest && tr('The hottest: {0}, {1}.', degrees(hottest.max), hottest.name),
-    ...loadInWords(load),
+    loadInWords(heat),
   ];
   return parts.filter(Boolean).join(' ');
-}
-
-const LOAD = [
-  ['cpu_power', tr('The CPU')],
-  ['gpu_power', tr('The graphics card')],
-];
-
-/** Heat follows the load, so the load is always told together with it. */
-function loadInWords(load) {
-  const known = LOAD.filter(([key]) => load[key]?.before != null);
-  if (!known.length) return [];
-  const watts = known.map(([key, name]) =>
-    tr(
-      '{0}: {1} before, {2} on average during the measurement',
-      name,
-      quantity(load[key].before, 'W'),
-      quantity(load[key].avg, 'W'),
-    ),
-  );
-  const change = Math.max(...known.map(([key]) => Math.abs(load[key].avg - load[key].before)));
-  const verdict =
-    change >= 15
-      ? tr(
-          'The load changed, so part of the change in heat is expected and says nothing by itself about the cooling.',
-        )
-      : tr('The load hardly changed.');
-  return [`${watts.join('. ')}.`, verdict];
 }
 
 /** The stored readings, and after them the last ones, which are not stored yet. */
@@ -255,9 +209,13 @@ function drawReportChart(now, measurement) {
         ...fresh.map(({ values }) => values[id] ?? null),
       ],
     }));
-  drawLegend($('r-legend'), lines);
   const xs = [...times, ...fresh.map(({ ts }) => ts)];
-  if (xs.length < 2) return;
+  const isEnough = xs.length > 1;
+  drawLegend($('r-legend'), isEnough ? lines : []);
+  if (!isEnough) {
+    empty($('r-chart'), tr('There are not enough readings for a chart yet.'));
+    return;
+  }
   drawLines($('r-chart'), 240, xs, lines, {
     label: tr('The temperature from a minute before the measurement to its end'),
     gap: 1.5 * MINUTE,
@@ -294,36 +252,45 @@ function drawComparison(measurement, ended) {
   const box = $('r-old');
   if (!measurement || ended.length < 2) {
     box.replaceChildren();
+    delete box.dataset.shows;
     return;
   }
   const others = ended.filter((m) => m.id !== measurement.id);
   const other =
     others.find((m) => m.id === against) ?? others.find((m) => m.ts < measurement.ts) ?? others[0];
 
+  // The two lists stay as long as nothing in them changes: one of them may be open.
+  const shows = JSON.stringify([measurement.id, other.id, ended.map(({ id, name }) => [id, name])]);
+  if (box.dataset.shows !== shows) {
+    box.dataset.shows = shows;
+    const focused = document.activeElement?.id;
+    const show = list('r-show', tr('Measurement'), ended, measurement, (id) => {
+      shown = id;
+      drawReport();
+    });
+    const to = list('r-to', tr('against'), others, other, (id) => {
+      [shown, against] = [measurement.id, id];
+      drawReport();
+    });
+    box.replaceChildren(el('div', { className: 'pickone' }, show, to));
+    if (focused === 'r-show' || focused === 'r-to') $(focused).focus({ preventScroll: true });
+  }
+
+  const { rows, leftOut } = differences(measurement.heat, other.heat);
   const bars = el('div', { className: 'diff' });
-  box.replaceChildren(
-    el(
-      'div',
-      { className: 'pickone' },
-      list('r-show', tr('Measurement'), ended, measurement, (id) => {
-        shown = id;
-        drawReport();
-      }),
-      list('r-to', tr('against'), others, other, (id) => {
-        [shown, against] = [measurement.id, id];
-        drawReport();
-      }),
-    ),
+  while (box.children.length > 1) box.lastChild.remove();
+  box.append(
     el('p', {
       style: 'margin-top:10px',
       textContent: tr(
         'The difference in the average of every sensor between the two measurements. {0}',
-        fairness(measurement.heat.load, other.heat.load),
+        loadsInWords(measurement, other),
       ),
     }),
     bars,
+    ...(leftOut ? [el('p', { className: 'small soft', textContent: leftOut })] : []),
   );
-  drawBars(bars, differences(measurement.heat, other.heat));
+  drawBars(bars, rows);
 }
 
 function list(id, label, measurements, chosen, choose) {
@@ -341,33 +308,4 @@ function list(id, label, measurements, chosen, choose) {
     el('label', { htmlFor: id, textContent: `${label} ` }),
     el('select', { id, onchange }, ...options),
   );
-}
-
-function differences(one, other) {
-  return sensors()
-    .filter(({ id }) => one.sensors[id] && other.sensors[id])
-    .map(({ id, name }) => {
-      const [a, b] = [one.sensors[id], other.sensors[id]];
-      const value = Math.round((a.avg - b.avg) * 10) / 10;
-      const noise = Math.max(
-        REAL,
-        a.counts_as_change_from ?? REAL,
-        b.counts_as_change_from ?? REAL,
-      );
-      return { name, value, strong: Math.abs(value) >= noise };
-    });
-}
-
-function fairness(one, other) {
-  const difference = (key) => (one[key] && other[key] ? one[key].avg - other[key].avg : null);
-  const [cpu, gpu] = [difference('cpu_power'), difference('gpu_power')];
-  if (Math.max(Math.abs(cpu ?? 0), Math.abs(gpu ?? 0)) < 15) {
-    return tr('The load was similar in both, so the comparison is fair.');
-  }
-  const watts = (value) => `${signed(value)} W`;
-  const parts = [
-    cpu == null ? '' : tr('the CPU {0}', watts(cpu)),
-    gpu == null ? '' : tr('the graphics card {0}', watts(gpu)),
-  ];
-  return tr('The load was not the same: {0}.', parts.filter(Boolean).join(', '));
 }

@@ -169,9 +169,19 @@ export function drawChart() {
     gap: Math.max(150000, heat.series.step_ms * 2.5),
     names: true,
     peak: true,
+    marks: otherCards(heat),
     onPick: goToStep,
   });
   moveMarker?.(choice.step);
+}
+
+/** From these moments on, the line of the graphics card is of another card. */
+function otherCards({ graphics_cards: cards = [], start, end }) {
+  const isShort = (from, to = end) => to - from < (end - start) / 100; // too short to be seen
+  const seen = cards.filter(({ ts }, i) => !isShort(ts, cards[i + 1]?.ts));
+  return seen
+    .filter(({ card }, i) => i > 0 && card !== seen[i - 1].card)
+    .map(({ ts, card }) => ({ x: ts, text: card }));
 }
 
 export function drawMoment() {

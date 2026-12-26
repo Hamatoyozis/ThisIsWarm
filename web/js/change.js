@@ -29,18 +29,24 @@ export function drawChange() {
 }
 
 function whyNot(reason, since) {
+  if (reason.includes('graphics card')) {
+    return tr(
+      'The graphics card was changed, and there is no earlier history with this one yet. The comparison comes back by itself as the monitor runs.',
+    );
+  }
   if (reason.startsWith('there is')) {
     return tr(
       'There is no earlier history to compare this period with yet. A shorter period leaves more time before it to compare with, and as the monitor runs, the comparison fills up by itself.',
     );
   }
   return tr(
-    'Since {0} there were not enough minutes at the same load as before, so there is no fair comparison. It will appear by itself when there are.',
+    'Since {0} there were not enough minutes at the same load as before, so there is nothing to compare. It will appear by itself when there are.',
     since,
   );
 }
 
-function drawComparison({ change, minutes_compared }, since, before) {
+function drawComparison(compare, since, before) {
+  const { change, minutes_compared, same_power_of } = compare;
   const rows = sensors()
     .filter((s) => change[s.id] != null)
     .map((s) => ({ name: s.name, value: change[s.id], strong: Math.abs(change[s.id]) >= REAL }));
@@ -51,14 +57,25 @@ function drawComparison({ change, minutes_compared }, since, before) {
   $('d-title').textContent = headline(warmer.length, cooler.length);
   const largestInWords =
     largest && tr('The largest change: {0}, {1}.', largest.name, signedDegrees(largest.value));
-  $('d-say').textContent = tr(
-    '{0}{1} minutes since {2} were compared with minutes of the same CPU and graphics card power, from {3}. A change of less than {4} counts as normal. The temperature of the room is not measured, and a warm room raises them all together.',
-    largestInWords ? `${largestInWords} ` : '',
-    num(minutes_compared),
-    since,
-    before,
-    degrees(REAL),
-  );
+  const what = [num(minutes_compared), since, before];
+  $('d-say').textContent = [
+    largestInWords,
+    same_power_of?.includes('gpu')
+      ? tr(
+          '{0} minutes since {1} were compared with minutes of the same CPU and graphics card power, from {2}.',
+          ...what,
+        )
+      : tr(
+          '{0} minutes since {1} were compared with minutes of the same CPU power, from {2}. The power of the graphics card is not known, so it may have worked more or less than before.',
+          ...what,
+        ),
+    tr(
+      'A change of less than {0} counts as normal. The temperature of the room is not measured, and a warm room raises them all together.',
+      degrees(REAL),
+    ),
+  ]
+    .filter(Boolean)
+    .join(' ');
   drawBars($('d-bars'), rows);
 }
 

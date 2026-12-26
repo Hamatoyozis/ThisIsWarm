@@ -2,7 +2,9 @@
 
 <h1><img src="docs/pictures/hero.jpg" alt="ThisIsWarm, a free, open source heat monitor for Windows. Your PC has been trying to tell you something. A calm chip takes a hot bath in a heatsink, and everything around it melts."></h1>
 
-It shows *where* your PC is warm, remembers *when* it was, and answers *"did that help?"*
+**You cleaned the fans. Did it help?**
+
+ThisIsWarm measures before and after, shows *where* your PC is warm, and remembers *when* it was.
 
 ![A PC goes from doing nothing to doing everything, and gets warm on the way](docs/pictures/warm.gif)
 
@@ -16,7 +18,7 @@ It shows *where* your PC is warm, remembers *when* it was, and answers *"did tha
 
 ## Quick start
 
-You need Windows 10 or 11, and [Python](https://www.python.org/downloads/windows/) 3.11 or newer. There are no packages to install. In PowerShell:
+You need 64-bit Windows 10 or 11, and [Python](https://www.python.org/downloads/windows/) 3.11 or newer. There are no packages to install. In PowerShell:
 
 ```powershell
 git clone https://github.com/Hamatoyozis/ThisIsWarm.git
@@ -30,7 +32,11 @@ cd ThisIsWarm
 > [!NOTE]
 > **At every start, Windows asks for an administrator's approval.** It is for the sensor reader, a small program that only reads: Windows lets nobody else near these sensors. You can say no, and [most of the monitor still works](#what-it-can-read). For the temperature of the processor it also needs the free, signed driver [PawnIO](https://pawnio.eu/): `winget install namazso.PawnIO`. ThisIsWarm says when the driver is missing, and never installs it by itself.
 
-An installer, and a ZIP that needs no installation, come with the first [release](../../releases). Both have Python inside.
+**Without Python:** an installer, and a ZIP that needs no installation, come with every [release](../../releases). Both have Python inside.
+
+- They need 64-bit Windows 10 from version 1903, or Windows 11.
+- The ZIP has no sensor reader, so [it shows less](#what-it-can-read): the temperature of the processor only while Core Temp is open, and no motherboard sensors at all.
+- They are not signed by a publisher that Windows knows, so Windows may warn before it opens them. [How to check a file](SECURITY.md#what-is-not-here).
 
 ## What it does
 
@@ -38,7 +44,7 @@ An installer, and a ZIP that needs no installation, come with the first [release
 
 - **Shows where the heat is.** A 3D model glows like in a thermal camera: the processor, the graphics card, the drives, the motherboard. The model is a general one, and [yours can be your own PC](docs/models.md).
 - **Remembers.** Charts from an hour to a month, the hottest moments, and what was running at the time.
-- **Compares fairly.** Today against the two weeks before, at the same power. That is how a cooler that slowly fills with dust gets caught.
+- **Compares at the same power.** Today against the two weeks before. That is how a cooler that slowly fills with dust gets caught.
 - **Names names.** Who uses the processor, the graphics card and the memory. What starts with Windows, and who made it.
 - **Keeps a log of what went wrong.** Overheating, a fan that stopped, a crash, protection that was turned off.
 - **Sits on the desktop.** Small widgets for what you care about. Close them, and the monitor keeps recording.
@@ -52,11 +58,13 @@ You cleaned the dust, changed the cooler, moved a fan. Measure once before and o
 
 ![Two measurements against each other: every sensor before and after the cleaning](docs/pictures/compare.jpg)
 
-If the work was not the same, it says so instead of praising yours.
+The watts of both stand beside the result. If the load was not the same, or if nobody measured it, it says so instead of praising your work.
 
 ### Ask your agent
 
 A built-in [MCP](https://modelcontextprotocol.io/) server lets an AI agent ask the PC itself. Every answer has a unit, a time and a source, so there is nothing to guess.
+
+Before you connect one: it sees what the page shows, and that includes the names of your programs and texts from the Windows log. An agent that runs in the cloud takes them there.
 
 ```powershell
 claude mcp add --transport http thisiswarm http://127.0.0.1:48640/mcp
@@ -157,6 +165,8 @@ There are excellent monitors for Windows, and they can run side by side with thi
 ## What happens in your PC stays in your PC
 
 No account, no telemetry, no update check. The page and the MCP server answer only to `127.0.0.1`. [What is kept, where, and for how long](docs/privacy.md).
+
+`127.0.0.1` is the whole PC, not one account. If somebody else is signed in to the same PC at the same time, their programs can open the page too.
 
 The part that runs as administrator only reads. It takes no command except to stop, and it closes by itself a minute after the monitor does. [More about security](SECURITY.md).
 

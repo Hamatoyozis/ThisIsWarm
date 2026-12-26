@@ -288,6 +288,12 @@ _LIST = [
             "What the sensors of this PC are called and what they answer, and how the monitor"
             " understood them. Without serial numbers, names of people or the PC's name. It is for"
             " adding support for this hardware: nothing is sent anywhere.",
+            {
+                "own": _switch(
+                    "Also give the temperatures from the person's own files. Their names may be"
+                    " private, so ask first."
+                )
+            },
         ),
         "hardware_report",
     ),

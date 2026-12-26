@@ -76,8 +76,9 @@ namespace ThisIsWarm
             bool isRecording = J.Get(now, "pc", "recording") != null;
             if (!isRecording) // one of another PC has none of these
                 here.UnionWith(new[] { "who", "drives", "findings" });
-            // while the sensor reader is off, nothing has left this PC
-            if (J.Text(now, "pc", "missing") == "reader_off" && Feed.HasReader)
+            // while the sensor reader is off, nothing has left this PC. In a copy without a reader
+            // the monitor says "no_reader"
+            if (J.Text(now, "pc", "missing") == "reader_off")
                 here.UnionWith(Order.Where(Has));
 
             string[] list = Order.Where(here.Contains).ToArray();

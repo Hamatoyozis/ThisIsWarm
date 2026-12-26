@@ -61,7 +61,7 @@ async function saveHardwareReport() {
   try {
     download('hardware-report.json', await call('get_hardware_report'));
     say.textContent = tr(
-      'The report was saved in the downloads folder as {0}. It has the models of the parts and the readings of the sensors, without serial numbers, names or programs, and it was not sent anywhere.',
+      'The report was saved in the downloads folder as {0}. It has the models of the parts and the readings of the sensors, without serial numbers, names, programs or the sensors of your own, and it was not sent anywhere.',
       'hardware-report.json',
     );
   } catch (error) {

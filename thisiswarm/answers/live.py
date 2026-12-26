@@ -560,8 +560,8 @@ class Live(Base):
         }
         if not minutes:
             return out | unavailable(NOTHING_STORED)
-        low_at, low, _, _ = min(minutes, key=lambda minute: minute[1])
-        high_at, _, _, high = max(minutes, key=lambda minute: minute[3])
+        low_at, low, *_ = min(minutes, key=lambda minute: minute[1])
+        high_at, _, _, high, _ = max(minutes, key=lambda minute: minute[3])
         out |= {
             "available": True,
             "min": low,
@@ -580,18 +580,22 @@ class Live(Base):
 
     def hardware_report(self, args: dict | None = None) -> dict:
         """What this PC's sensors answer, without anything that tells whose PC it is."""
+        with_own = bool((args or {}).get("own"))
         if not self.live:
             raise RequestError(f"{OFFLINE}. {START_IT}")
         with self._reader() as r:
             sensors = self.heat.sensors(r, self.live)
-        return report.build(self.pc, self.live, sensors, self.heat.now(sensors, self.live))
+        now = self.heat.now(sensors, self.live)
+        return report.build(self.pc, self.live, sensors, now, with_own=with_own)
 
 
-def _together(minutes: list[tuple[int, float, float, float]]) -> list:
-    """Some minutes of Reader.extra as one: the first time, the lowest, the average, the highest."""
+def _together(minutes: list[tuple]) -> list:
+    """Some minutes of History.extra as one: the first time, the lowest, the average, the
+    highest."""
+    seconds = sum(minute[4] for minute in minutes)
     return [
         minutes[0][0],
-        min(low for _, low, _, _ in minutes),
-        round(sum(average for _, _, average, _ in minutes) / len(minutes), 3),
-        max(high for _, _, _, high in minutes),
+        min(low for _, low, *_ in minutes),
+        round(sum(average * known for _, _, average, _, known in minutes) / seconds, 3),
+        max(high for _, _, _, high, _ in minutes),
     ]

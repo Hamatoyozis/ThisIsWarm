@@ -62,6 +62,47 @@ class HeatTest(Base):
         self.assertFalse(c["comparison"]["available"])
         self.assertIsNone(c["sensors"][0]["change_at_same_load"])
 
+    def test_no_comparison_of_two_graphics_cards(self):
+        """What was measured with another card is not an earlier state of this one."""
+        self.feed(self.end - 180 * MINUTE, self.end - 60 * MINUTE, 50.0, 45, 60.0, 10_000)
+        self.store.execute("INSERT INTO gpu_card VALUES (?,?)", (self.end - 9 * DAY, "Old card"))
+        self.store.execute("INSERT INTO gpu_card VALUES (?,?)", (self.end - 60 * MINUTE, "New"))
+        self.feed(self.end - 60 * MINUTE, self.end, 50.0, 45, 60.0, 10_000)
+        found = self.service.heat_report({"start": self.end - 90 * MINUTE, "end": self.end})
+        self.assertFalse(found["comparison"]["available"])
+        self.assertIn("this graphics card", found["comparison"]["reason"])
+        self.assertEqual([card["name"] for card in found["graphics_cards"]], ["Old card", "New"])
+        alone = self.service.heat_report({"start": self.end - 30 * MINUTE, "end": self.end})
+        self.assertNotIn("graphics_cards", alone)
+
+    def test_a_new_history_has_nothing_before_it(self):
+        self.feed(self.end - 30 * MINUTE, self.end, 50.0, 45, 60.0, 10_000)
+        reason = self.service.heat_report({"minutes": 60})["comparison"]["reason"]
+        self.assertEqual(reason, "there is no earlier history to compare with yet")
+
+    def test_a_second_card_for_a_moment_does_not_end_the_history(self):
+        """At a start, the second card may answer before the main one."""
+        change = self.end - 60 * MINUTE
+        self.feed(self.end - 180 * MINUTE, change, 50.0, 45, 60.0, 10_000)
+        self.feed(change, self.end, 56.0, 45, 60.0, 10_000)
+        for ts, card in ((change - 200 * MINUTE, "A"), (change, "B"), (change + 30_000, "A")):
+            self.store.execute("INSERT INTO gpu_card VALUES (?,?)", (ts, card))
+        found = self.service.heat_report({"start": change, "end": self.end})
+        self.assertTrue(found["comparison"]["available"], found["comparison"])
+        self.assertEqual(found["sensors"][0]["change_at_same_load"], 6.0)
+
+    def test_it_says_whether_the_power_of_the_card_was_compared(self):
+        self.feed(self.end - 180 * MINUTE, self.end, 50.0, 45, 60.0, 10_000)
+        period = {"start": self.end - 60 * MINUTE, "end": self.end}
+        found = self.service.heat_report(period)["comparison"]
+        self.assertEqual(found["same_power_of"], ["cpu", "gpu"])
+        self.store.flush()
+        self.store.execute("UPDATE minutes SET gpu_power_avg=NULL")
+        self.service.heat = heat.Heat(self.cfg, BOARD)
+        found = self.service.heat_report(period)["comparison"]
+        self.assertEqual((found["available"], found["same_power_of"]), (True, ["cpu"]))
+        self.assertIn("was not measured", found["method"])
+
     def test_measurement_before_during_and_end(self):
         t0 = now_ms() - 5 * MINUTE
         self.feed(t0 - MINUTE, t0, 50.0, 45, 60.0)
@@ -83,6 +124,7 @@ class HeatTest(Base):
         # one degree is the sensor's own noise
         self.assertEqual((board["change"], board["at_end"]), (1.0, "same"))
         self.assertNotIn("series", r["heat"])
+        self.assertEqual(r["heat"]["load"]["cpu_power"]["percent_measured"], 100)
         kept = self.service.dashboard({"minutes": 60})["measurements"][0]["heat"]
         self.assertEqual(max(v for v in kept["series"]["values"]["c0"] if v), 90.0)
 

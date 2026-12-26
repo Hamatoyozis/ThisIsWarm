@@ -43,7 +43,7 @@ using LibreHardwareMonitor.Hardware;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("ThisIsWarm sensor reader")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.1.1.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 /// <summary>The program: its arguments, its log, and when it stops. Nothing here may name a type of

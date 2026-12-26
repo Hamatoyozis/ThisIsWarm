@@ -50,7 +50,14 @@ Changed the cooler, cleaned the dust, moved a fan? Measure before and after.
 2. Press **Start a measurement**, and run the work that usually warms the PC up.
 3. After a few minutes press again to stop.
 4. Make your change, and do steps 1 to 3 again with the same work.
-5. In the result, under **Measurement … against …**, choose the two. Every sensor shows how much cooler or warmer it was on average, and one line says whether the load was the same.
+5. In the result, under **Measurement … against …**, choose the two. Every sensor shows how much cooler or warmer it was on average, and the watts of both stand above it.
+
+Heat follows power, so read the watts first:
+
+- **Similar** means that the two differ by less than 3 W, or by less than a tenth. The work can still have been another one.
+- **Not the same** means that part of the difference comes from the work, and not from your change.
+- **Not known** means that the power of the processor or of the graphics card was not measured in both. Then nobody can say.
+- A sensor that only one of the two measured, and a card or a disk that was replaced in between, are named and not compared.
 
 One measurement alone also says something: what every sensor was in the minute before it, and how much it rose.
 

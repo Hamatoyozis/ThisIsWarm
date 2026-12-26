@@ -84,6 +84,7 @@ export function heat(minutes) {
     end,
     stats,
     series: { start, step_ms: stepMs, avg },
+    graphics_cards: [],
     compare: compare(start, end),
   };
 }
@@ -111,6 +112,7 @@ function compare(from, end) {
     recent: [from, end],
     earlier: [START - 7 * DAY, from],
     minutes_compared: 212,
+    same_power_of: ['cpu', 'gpu'],
     available: true,
     change: Object.fromEntries(
       pc.sensors.map((sensor) => [sensor.id, sensor.isMissing ? null : round(changeOf(sensor))]),
@@ -257,6 +259,7 @@ export function measured({ ts, ended }) {
         during: word(avg - before),
       });
     }
+    if (LOADS[id]) row.percent_measured = 100;
     found[LOADS[id] ? 'load' : 'sensors'][id] = row;
     const steps = inSteps(samples, first, stepMs, count, ({ values }) => values[id]);
     found.values[id] = steps.map((step) => round(mean(step)));
@@ -265,6 +268,11 @@ export function measured({ ts, ended }) {
     unit: '°C',
     sensors: found.sensors,
     names: Object.fromEntries(pc.words.sensors.map(({ id, name }) => [id, name])),
+    hardware: Object.fromEntries(
+      pc.words.sensors
+        .filter(({ group, hardware }) => hardware && ['gpu', 'disk'].includes(group))
+        .map(({ id, hardware }) => [id, hardware]),
+    ),
     load: found.load,
     series: { first, step_ms: stepMs, values: found.values },
   };

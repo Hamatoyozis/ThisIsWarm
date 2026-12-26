@@ -7,7 +7,7 @@ You can help without writing code. The first three parts below need only a text 
 ## Your PC is not shown well: send a report
 
 1. On the page, under **Control**, press **Hardware report**. Or, while the monitor runs, write `.\warm report --out my-pc.json`.
-2. Open the file and look through it. It holds the models of the parts and the readings, without serial numbers, names or programs.
+2. Open the file and look through it. It holds the models of the parts and the readings, without serial numbers, names or programs. Your own sensors, from the folder `own`, are left out, and `--own` adds their temperatures.
 3. Attach it to an issue, and write what is missing or wrong.
 
 With the report, anybody can see the program as it looks on your PC:
@@ -117,7 +117,7 @@ GitHub does the same by itself, with the files in `.github/workflows`:
 
 | File | When | What it does |
 |---|---|---|
-| `checks.yml` | Every pull request, and every change on `main` | Builds the program, runs the tests, makes the ZIP and the installer. The files of `main` stay on the page of the run for a week |
+| `checks.yml` | Every pull request, and every change on `main` | Builds the program, runs the tests, also with the oldest Python that the program supports, and makes the ZIP and the installer. The files of `main` stay on the page of the run for a week |
 | `release.yml` | A tag such as `v0.1.0` | The same, and then a draft of a release with the files, their SHA-256 and the text from `CHANGELOG.md`. A person reads it and publishes |
 | `demo.yml` | Only after you turn it on, as its first lines explain | The browser version, as the web site of your repository |
 

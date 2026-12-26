@@ -9,6 +9,8 @@
 Nothing. There is no account, no telemetry, no crash report, no check for updates, and no lookup of revoked signatures.
 The page and the MCP server answer only to `127.0.0.1`, which is the PC itself, and refuse a request that another web site sends through your browser.
 
+`127.0.0.1` belongs to the whole PC, and not to one account. While another person is signed in to the same PC, their programs can open this page too, and see and do almost everything that you can. On a PC that you share with somebody you do not trust, close ThisIsWarm before you switch accounts. [More about it](../SECURITY.md#what-to-expect-of-this-program).
+
 Three things open something outside, and only when you press them: a link that you click, the button that installs the PawnIO driver, and an agent that you connect yourself, which sees what the page shows.
 
 ## What is kept
@@ -44,6 +46,6 @@ To delete everything, close the program with **Close and stop the monitor**, and
 
 ## When you share something
 
-- **A hardware report** holds the models of your parts and what the sensors answer. No serial numbers, no names, no programs. Look at it before you send it.
+- **A hardware report** holds the models of your parts and what the sensors answer. No serial numbers, no names, no programs. The sensors of your own are left out too, because you chose their names. Look at it before you send it.
 - **A picture of the page** may show the names of your programs.
 - **The folder with the history** has the paths of your programs, and a path often has your name in it. Do not share it.

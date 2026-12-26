@@ -26,7 +26,7 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("ThisIsWarm")]
 [assembly: AssemblyProduct("ThisIsWarm")]
 [assembly: AssemblyDescription("Desktop widgets for heat, load, memory, fans and drives")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.1.1.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace ThisIsWarm
