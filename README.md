@@ -8,7 +8,7 @@ It shows *where* your PC is warm, remembers *when* it was, and answers *"did tha
 
 [**Try it in your browser**](https://hamatoyozis.github.io/ThisIsWarm/) · [Quick start](#quick-start) · [Make it yours](#make-it-yours) · [Guides](#guides) · [Questions](docs/faq.md)
 
-[![Checks](https://github.com/Hamatoyozis/ThisIsWarm/actions/workflows/checks.yml/badge.svg)](https://github.com/Hamatoyozis/ThisIsWarm/actions/workflows/checks.yml) [![MIT licence](https://img.shields.io/badge/licence-MIT-a07cf0)](LICENSE) ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20and%2011-3aa3e6) ![Mood: this is fine](https://img.shields.io/badge/mood-this%20is%20fine-ff6b35)
+[![Checks](https://github.com/Hamatoyozis/ThisIsWarm/actions/workflows/checks.yml/badge.svg)](https://github.com/Hamatoyozis/ThisIsWarm/actions/workflows/checks.yml) [![MIT licence](https://img.shields.io/badge/licence-MIT-a07cf0)](LICENSE) ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20and%2011-3aa3e6) ![Mood: comfortably warm](https://img.shields.io/badge/mood-comfortably%20warm-ff6b35)
 
 <sub>The picture and the browser version show an imaginary PC.</sub>
 
