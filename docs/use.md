@@ -6,7 +6,7 @@
 
 1. Open `ThisIsWarm.exe`. The widgets appear on the desktop, and an icon appears beside the clock.
 2. Windows asks for an administrator's approval for the sensor reader. With it the program reads the CPU, the motherboard and its fans, and AMD and Intel graphics. If you refuse, [everything else still works](../README.md#what-it-can-read). The ZIP copy has no sensor reader, so it does not ask.
-3. A double click on a widget opens the full page in the browser: <http://127.0.0.1:48640/>.
+3. A double click on a widget opens the full page in the browser: `http://127.0.0.1:48640/`.
 
 If the PawnIO driver is missing, a window says what it is and offers a button. Nothing is installed until you press it. **Not now** is fine, and you can come back to it from the control centre.
 

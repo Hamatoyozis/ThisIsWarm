@@ -308,11 +308,14 @@ A copy that stays close to the original is easier to update as a fork: keep your
 
 ## Things somebody should build
 
-- Readings for Prometheus or Home Assistant. Everything is already in `/api/current`
-- A small screen inside the case, or an old phone on the desk, with one big number
-- A message to your phone when the CPU passes 90°, from your own script and your own account
-- A sensor for the room, and a page that shows how much warmer than the room the PC is
-- A widget that shows only the mood
-- A version for Mac or Linux, or an app for Android. [What is ready for that, and what is not](faq.md#mac-linux-android)
+Everyone is welcome to build whatever they want, whether it is on this list or nowhere near it:
 
-Built one? Show it in an [issue](../../../issues). If others can use it too, [send it](../CONTRIBUTING.md).
+- Readings for Home Assistant, Prometheus or MQTT. Everything is already in `/api/current`
+- IoT gadgets in both directions: a thermometer in the room, a smart plug or power meter, a water-cooling loop, a 3D printer, or an ESP32 and a lamp that changes with the PC's heat
+- Mobile and small screens: a comfortable view or an app for Android and iPhone, or a spare phone on the desk or a small screen inside the case, with [a careful way to reach the PC](faq.md#can-i-watch-my-pc-from-my-phone)
+- A message to your phone when the CPU passes 90°, from your own script and your own account
+- A part of the page that shows how much warmer than the room the PC is
+- A widget that shows only the mood
+- Other devices and systems: Mac, Linux, home servers, NAS boxes and single-board computers. [What is ready for that, and what is not](faq.md#mac-linux-android)
+
+More directions are in [ROADMAP.md](../ROADMAP.md). Built something? Show it in an [issue](../../../issues). If others can use it too, [send it](../CONTRIBUTING.md).

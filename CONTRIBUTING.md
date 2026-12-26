@@ -15,7 +15,7 @@ Thank you. Really. The guide is [docs/improve.md](docs/improve.md).
 
 ## With code
 
-To change the program for yourself, start with [Make it yours](docs/hack.md). To change it for everybody, stay here.
+To change the program for yourself, start with [Make it yours](docs/hack.md). To change it for everybody, stay here. Everyone is welcome to build whatever they want: support for more devices, mobile and IoT bridges, or an idea of your own ([what comes next](ROADMAP.md)).
 
 Python with the standard library only, C# 5 that the compiler of Windows can build, and a page without a framework. That is a choice: anybody can change the program with what is already on the PC.
 

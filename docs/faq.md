@@ -54,7 +54,7 @@ Not to run. [What it keeps, and where](privacy.md).
 
 ## Can I watch my PC from my phone?
 
-Not today. The page answers only inside the PC, and opening it to the network would show anybody in the house which programs you run.
+Not out of the box today. The page answers only inside the PC, because opening it straight to the network would show anybody in the house which programs you run. A mobile view or an app that shares only the heat readings, or connects safely, is [wide open for anyone who wants to build it](../ROADMAP.md#mobile-and-iot).
 
 ## Are the jokes necessary?
 
@@ -64,9 +64,9 @@ No. `"mood": false` in `config.json` turns them off, and the numbers stay. We wi
 
 Not yet. We only got as far as Windows, and we'd rather say so than pretend.
 
-The pieces are there for whoever wants to go on. The page, the history and the colours don't care which system they run on. The sensor reader, the widgets and the list of programs are built on parts of Windows, so they need a version of their own. A good place to start is `thisiswarm/hardware.py`: it holds what the rest of the program expects to get from a PC. A phone needs an app that shows the readings, and [a careful way to get them out of the PC](#can-i-watch-my-pc-from-my-phone).
+The pieces are there for whoever wants to go on, also to home servers, NAS boxes, single-board computers and IoT devices. The page, the history and the colours don't care which system they run on. The sensor reader, the widgets and the list of programs are built on parts of Windows, so they need a version of their own. A good place to start is `thisiswarm/hardware.py`: it holds what the rest of the program expects to get from a PC. A phone needs a mobile view or an app that shows the readings, and [a careful way to get them out of the PC](#can-i-watch-my-pc-from-my-phone).
 
-Trying it? Open an [issue](../../../issues) and say hello, so that two people don't build the same half.
+Everyone is welcome to build whatever part they want ([more directions](../ROADMAP.md)). Trying it? Open an [issue](../../../issues) and say hello, so that two people don't build the same half.
 
 ## Does it cost anything?
 

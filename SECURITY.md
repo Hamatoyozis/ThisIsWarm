@@ -18,6 +18,8 @@ Only the newest version gets fixes.
 
 Any program that already runs under your account can read this program's page and history. The same is true of all your files, and ThisIsWarm cannot protect you from a program that you already run.
 
+Connecting an external AI agent or another client to the MCP server or the local API is your choice and your responsibility. That client can read everything the page shows, including the names and paths of running programs and texts from the Windows log; if it uses an outside service, what it reads is sent to that service under its own terms, and untrusted text in program names or log entries could influence what an agent tries to do on your PC.
+
 `127.0.0.1` belongs to the whole PC, and not to one account. When another person is signed in to the same PC at the same time, their programs can open this page too: they see everything that it shows, and they can do everything that it does, except close a program, which needs your click. A program that takes the port before the monitor starts can also show you a page of its own. On a PC that you share with somebody you do not trust, close ThisIsWarm before you switch accounts.
 
 ### When you run it from the source
