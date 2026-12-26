@@ -1,0 +1,18 @@
+name: An idea, or a joke
+description: Something it could do, or something it could say.
+title: "[Idea] "
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would you do with it? For a joke, say how hot the PC is when it says it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: do
+    attributes:
+      label: And
+      options:
+        - label: I would like to try to make it myself

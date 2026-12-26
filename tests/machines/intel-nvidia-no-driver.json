@@ -1,0 +1,185 @@
+{
+ "format": 1,
+ "title": "The same PC when the PawnIO driver is not installed",
+ "origin": "Every name is from the source of LibreHardwareMonitor 0.9.6. The readings are invented for the test: this is not a real PC, and the board does not exist.",
+ "pc": {"kind": "desktop", "maker": "ThisIsWarm", "board": "TOASTER-1"},
+ "reader": {
+  "ok": true,
+  "library": "LibreHardwareMonitor 0.9.6",
+  "driver": null,
+  "hardware": [
+   {"id": "/motherboard", "name": "ThisIsWarm TOASTER-1", "type": "Motherboard", "parent": null, "sensors": []},
+   {
+    "id": "/intelcpu/0",
+    "name": "Intel Core i9-9900K",
+    "type": "Cpu",
+    "parent": null,
+    "sensors": [
+     ["/intelcpu/0/load/0", "CPU Total", "Load", 17.6],
+     ["/intelcpu/0/load/1", "CPU Core Max", "Load", 33.4],
+     ["/intelcpu/0/load/2", "CPU Core #1 Thread #1", "Load", 9.2],
+     ["/intelcpu/0/load/3", "CPU Core #1 Thread #2", "Load", 8.2],
+     ["/intelcpu/0/load/4", "CPU Core #2 Thread #1", "Load", 15.1],
+     ["/intelcpu/0/load/5", "CPU Core #2 Thread #2", "Load", 33.4],
+     ["/intelcpu/0/load/6", "CPU Core #3 Thread #1", "Load", 10.5],
+     ["/intelcpu/0/load/7", "CPU Core #3 Thread #2", "Load", 24.9],
+     ["/intelcpu/0/load/8", "CPU Core #4 Thread #1", "Load", 27.0],
+     ["/intelcpu/0/load/9", "CPU Core #4 Thread #2", "Load", 17.4],
+     ["/intelcpu/0/load/10", "CPU Core #5 Thread #1", "Load", 23.7],
+     ["/intelcpu/0/load/11", "CPU Core #5 Thread #2", "Load", 6.3],
+     ["/intelcpu/0/load/12", "CPU Core #6 Thread #1", "Load", 6.1],
+     ["/intelcpu/0/load/13", "CPU Core #6 Thread #2", "Load", 11.4],
+     ["/intelcpu/0/load/14", "CPU Core #7 Thread #1", "Load", 28.5],
+     ["/intelcpu/0/load/15", "CPU Core #7 Thread #2", "Load", 19.4],
+     ["/intelcpu/0/load/16", "CPU Core #8 Thread #1", "Load", 15.3],
+     ["/intelcpu/0/load/17", "CPU Core #8 Thread #2", "Load", 25.1],
+     ["/intelcpu/0/temperature/0", "Core Max", "Temperature", null],
+     ["/intelcpu/0/temperature/1", "Core Average", "Temperature", null],
+     ["/intelcpu/0/temperature/2", "CPU Core #1", "Temperature", null],
+     ["/intelcpu/0/temperature/3", "CPU Core #2", "Temperature", null],
+     ["/intelcpu/0/temperature/4", "CPU Core #3", "Temperature", null],
+     ["/intelcpu/0/temperature/5", "CPU Core #4", "Temperature", null],
+     ["/intelcpu/0/temperature/6", "CPU Core #5", "Temperature", null],
+     ["/intelcpu/0/temperature/7", "CPU Core #6", "Temperature", null],
+     ["/intelcpu/0/temperature/8", "CPU Core #7", "Temperature", null],
+     ["/intelcpu/0/temperature/9", "CPU Core #8", "Temperature", null],
+     ["/intelcpu/0/temperature/10", "CPU Package", "Temperature", null],
+     ["/intelcpu/0/temperature/11", "CPU Core #1 Distance to TjMax", "Temperature", null],
+     ["/intelcpu/0/temperature/12", "CPU Core #2 Distance to TjMax", "Temperature", null],
+     ["/intelcpu/0/temperature/13", "CPU Core #3 Distance to TjMax", "Temperature", null],
+     ["/intelcpu/0/temperature/14", "CPU Core #4 Distance to TjMax", "Temperature", null],
+     ["/intelcpu/0/temperature/15", "CPU Core #5 Distance to TjMax", "Temperature", null],
+     ["/intelcpu/0/temperature/16", "CPU Core #6 Distance to TjMax", "Temperature", null],
+     ["/intelcpu/0/temperature/17", "CPU Core #7 Distance to TjMax", "Temperature", null],
+     ["/intelcpu/0/temperature/18", "CPU Core #8 Distance to TjMax", "Temperature", null],
+     ["/intelcpu/0/clock/0", "Bus Speed", "Clock", null],
+     ["/intelcpu/0/clock/1", "CPU Core #1", "Clock", null],
+     ["/intelcpu/0/clock/2", "CPU Core #2", "Clock", null],
+     ["/intelcpu/0/clock/3", "CPU Core #3", "Clock", null],
+     ["/intelcpu/0/clock/4", "CPU Core #4", "Clock", null],
+     ["/intelcpu/0/clock/5", "CPU Core #5", "Clock", null],
+     ["/intelcpu/0/clock/6", "CPU Core #6", "Clock", null],
+     ["/intelcpu/0/clock/7", "CPU Core #7", "Clock", null],
+     ["/intelcpu/0/clock/8", "CPU Core #8", "Clock", null],
+     ["/intelcpu/0/power/0", "CPU Package", "Power", 0.0],
+     ["/intelcpu/0/power/1", "CPU Cores", "Power", 0.0],
+     ["/intelcpu/0/power/3", "CPU Memory", "Power", 0.0],
+     ["/intelcpu/0/power/4", "CPU Platform", "Power", 0.0]
+    ]
+   },
+   {
+    "id": "/gpu-nvidia/0",
+    "name": "NVIDIA GeForce RTX 4070 Ti",
+    "type": "GpuNvidia",
+    "parent": null,
+    "sensors": [
+     ["/gpu-nvidia/0/voltage/0", "GPU Core Voltage", "Voltage", 0.9],
+     ["/gpu-nvidia/0/power/0", "GPU Package", "Power", 41.0],
+     ["/gpu-nvidia/0/clock/0", "GPU Core", "Clock", 1200.0],
+     ["/gpu-nvidia/0/clock/4", "GPU Memory", "Clock", 10501.0],
+     ["/gpu-nvidia/0/temperature/0", "GPU Core", "Temperature", 41.0],
+     ["/gpu-nvidia/0/temperature/3", "GPU Memory Junction", "Temperature", 52.0],
+     ["/gpu-nvidia/0/load/0", "GPU Core", "Load", 8.0],
+     ["/gpu-nvidia/0/load/1", "GPU Memory Controller", "Load", 6.0],
+     ["/gpu-nvidia/0/load/2", "GPU Video Engine", "Load", 0.0],
+     ["/gpu-nvidia/0/load/3", "GPU Bus", "Load", 5.0],
+     ["/gpu-nvidia/0/load/3", "GPU Memory", "Load", 25.7],
+     ["/gpu-nvidia/0/load/4", "GPU Power", "Load", 14.4],
+     ["/gpu-nvidia/0/load/5", "GPU Board Power", "Load", 16.0],
+     ["/gpu-nvidia/0/load/7", "D3D 3D", "Load", 0.0],
+     ["/gpu-nvidia/0/load/8", "D3D Copy", "Load", 0.0],
+     ["/gpu-nvidia/0/load/9", "D3D Video Decode", "Load", 0.0],
+     ["/gpu-nvidia/0/load/10", "D3D Video Encode", "Load", 0.0],
+     ["/gpu-nvidia/0/fan/1", "GPU Fan", "Fan", 0.0],
+     ["/gpu-nvidia/0/control/1", "GPU Fan", "Control", 0.0],
+     ["/gpu-nvidia/0/smalldata/0", "GPU Memory Free", "SmallData", 9120.0],
+     ["/gpu-nvidia/0/smalldata/1", "GPU Memory Used", "SmallData", 3162.0],
+     ["/gpu-nvidia/0/smalldata/2", "GPU Memory Total", "SmallData", 12282.0],
+     ["/gpu-nvidia/0/smalldata/3", "D3D Dedicated Memory Used", "SmallData", 2900.0],
+     ["/gpu-nvidia/0/smalldata/4", "D3D Shared Memory Used", "SmallData", 100.0],
+     ["/gpu-nvidia/0/throughput/0", "GPU PCIe Rx", "Throughput", 20000000.0],
+     ["/gpu-nvidia/0/throughput/1", "GPU PCIe Tx", "Throughput", 4000000.0]
+    ]
+   }
+  ]
+ },
+ "nvidia": {
+  "ok": true,
+  "cards": [
+   {
+    "index": 0,
+    "name": "NVIDIA GeForce RTX 4070 Ti",
+    "power_limit": 285.0,
+    "slowdown_temp": 87,
+    "shutdown_temp": 90,
+    "temp": 41.0,
+    "load": 8.0,
+    "power": 41.0,
+    "clock": 1200,
+    "mem_clock": 10501,
+    "fan": 0,
+    "mem_used_mb": 3162,
+    "mem_total_mb": 12282
+   }
+  ]
+ },
+ "windows": {
+  "cpu_name": "Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz",
+  "load": 18.0,
+  "memory": {
+   "used_mb": 28000,
+   "total_mb": 65454
+  },
+  "cores": [
+   18,
+   18,
+   18,
+   18,
+   18,
+   18,
+   18,
+   18
+  ]
+ },
+ "disks": [
+  {
+   "index": 0,
+   "name": "WD Blue SA510 2.5 1TB",
+   "bus": "SATA",
+   "temp": 31.0,
+   "warning": null,
+   "critical": null,
+   "reason": null
+  },
+  {
+   "index": 1,
+   "name": "Crucial T500 2TB",
+   "bus": "NVMe",
+   "temp": 46.0,
+   "warning": 81.0,
+   "critical": null,
+   "reason": null
+  }
+ ],
+ "expected": {
+  "cpu": {
+   "temp": null,
+   "power": null,
+   "cores": 8
+  },
+  "cards": [
+   [
+    "NVIDIA GeForce RTX 4070 Ti",
+    41.0,
+    false
+   ]
+  ],
+  "picture": "toaster-1",
+  "missing": "no_driver",
+  "without": [
+   "pkg",
+   "c0",
+   "vrm"
+  ]
+ }
+}

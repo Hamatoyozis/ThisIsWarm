@@ -1,0 +1,65 @@
+# The demonstration in the browser, as the web site of the repository (GitHub Pages).
+# Nothing happens until somebody turns it on: Settings, Pages, Source: GitHub Actions. Then run
+# this once from the Actions tab. With a variable DEMO whose value is yes (Settings, Secrets and
+# variables, Actions, Variables), every change of the page updates the site.
+name: Demonstration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "lang/**"
+      - "themes/**"
+      - "boards/**"
+      - "thisiswarm/**"
+      - "tests/machines/**"
+      - "tools/demo/**"
+      - "tools/make_demo.py"
+      - ".github/workflows/demo.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: demonstration
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    if: github.event_name == 'workflow_dispatch' || vars.DEMO == 'yes'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Make the site
+        shell: cmd
+        run: python tools/make_demo.py --repo "%GITHUB_SERVER_URL%/%GITHUB_REPOSITORY%"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5.0.1
+        with:
+          path: site/
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - id: site
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1

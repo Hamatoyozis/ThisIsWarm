@@ -1,0 +1,49 @@
+# For every change: builds the program, runs every test, and makes the ZIP and the installer.
+# A change on the main branch leaves its files on the page of the run for a week, for whoever wants
+# to try them before a release.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+
+defaults:
+  run:
+    shell: cmd
+
+jobs:
+  windows:
+    name: Build and tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Build, and make the ZIP and the installer
+        run: python tools/make_release.py
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: Keep the files for a week
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: ThisIsWarm-not-a-release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

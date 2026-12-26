@@ -1,0 +1,28 @@
+{
+ "format": 1,
+ "title": "Virtual machine without any sensor",
+ "origin": "Every name is from the source of LibreHardwareMonitor 0.9.6. The readings are invented for the test: this is not a real PC.",
+ "pc": {"kind": "virtual", "maker": "Microsoft Corporation", "board": "Virtual Machine"},
+ "reader": {"ok": false, "reason": "the sensor reader is not running"},
+ "nvidia": {"ok": false, "reason": "nvml.dll was not found (no NVIDIA driver)", "cards": []},
+ "windows": {"cpu_name": "AMD EPYC 7763 64-Core Processor", "load": 7.0, "memory": {"used_mb": 2900, "total_mb": 8191}, "cores": [4, 11]},
+ "disks": [
+  {
+   "index": 0,
+   "name": "Msft Virtual Disk",
+   "bus": "SAS",
+   "temp": null,
+   "warning": null,
+   "critical": null,
+   "reason": "Windows does not report this disk's temperature without admin rights (error 1)"
+  }
+ ],
+ "expected": {
+  "cpu": {"temp": null, "power": null, "cores": 2, "name": "AMD EPYC 7763"},
+  "cards": [],
+  "picture": "desktop",
+  "missing": "virtual",
+  "ids": [],
+  "fans": 0
+ }
+}

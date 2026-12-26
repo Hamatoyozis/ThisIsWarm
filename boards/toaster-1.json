@@ -1,0 +1,40 @@
+{
+  "boards": ["TOASTER-1"],
+  "maker": "ThisIsWarm",
+  "source": "This board does not exist: it is the example to copy. In a real file this line says which pages of the manual show the sensors, and how the order of the inputs was found.",
+  "certain": false,
+  "note": {"en": "the name was not confirmed by a measurement"},
+  "model": "toaster-1",
+  "sensors": {
+    "/lpc/it8688e/0/temperature/0": {
+      "id": "sys1", "label": "Bottom 1", "at": [0.082, 0.938],
+      "name": {"en": "Bottom area 1"}, "short": {"en": "Bottom 1"},
+      "place": {"en": "At the bottom of the board, on the left"}
+    },
+    "/lpc/it8688e/0/temperature/1": {
+      "id": "pch", "label": "Chipset", "at": [0.74, 0.71],
+      "name": {"en": "Chipset"}, "short": {"en": "Chipset"},
+      "place": {"en": "Beside the chipset, under the small heat sink"}
+    },
+    "/lpc/it8688e/0/temperature/2": {
+      "id": "cpu_board", "label": "CPU", "at": [0.514, 0.38],
+      "name": {"en": "CPU as the board sees it"}, "short": {"en": "CPU, board"},
+      "place": {"en": "The CPU's reading as the board sees it"}
+    },
+    "/lpc/it8688e/0/temperature/3": {
+      "id": "pcie", "label": "PCIe", "at": [0.357, 0.633],
+      "name": {"en": "Beside the graphics card"}, "short": {"en": "By the card"},
+      "place": {"en": "Beside the slot of the graphics card"}
+    },
+    "/lpc/it8688e/0/temperature/4": {
+      "id": "vrm", "label": "VRM", "at": [0.27, 0.295],
+      "name": {"en": "CPU voltage regulators"}, "short": {"en": "Regulators"},
+      "place": {"en": "Beside the parts that feed the CPU, under the heat sink"}
+    },
+    "/lpc/it8688e/0/temperature/5": {
+      "id": "sys2", "label": "Bottom 2", "at": [0.910, 0.905],
+      "name": {"en": "Bottom area 2"}, "short": {"en": "Bottom 2"},
+      "place": {"en": "At the bottom of the board, on the right"}
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# readings, programs and settings of the PC it runs on
+/data/
+/config.json
+
+# downloaded or built
+/vendor/
+/sensors/bin/
+/build/
+/dist/
+*.exe
+__pycache__/
+
+# what Blender makes on the way to the pictures
+/model/work/
+/site/

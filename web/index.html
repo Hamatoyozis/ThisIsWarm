@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en" class="wait">
+  <!--
+    Every text here is English. An element with data-t is translated when the page opens: its own
+    text when data-t is empty, or the attributes that data-t names.
+  -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ThisIsWarm</title>
+    <meta
+      name="description"
+      content="Every heat sensor of a Windows PC, live and over time: a 3D model of the board, a button that measures what changed, which programs work the CPU, graphics card and memory, and a log of what went wrong."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>ThisIsWarm</h1>
+      <p id="state" role="status">
+        <i></i>
+        <span data-t>Connecting…</span>
+      </p>
+      <div class="range" id="range" role="group" data-t="aria-label" aria-label="Period"></div>
+      <button class="do" type="button" id="h-look" data-t>How it looks</button>
+    </header>
+    <div id="note" role="status"></div>
+
+    <nav data-t="aria-label" aria-label="Parts of the page">
+      <a href="#who" data-t>Who uses the most</a>
+      <a href="#programs" data-t>Programs</a>
+      <a href="#cores" data-t>Cores</a>
+      <a href="#all" data-t>Every sensor</a>
+      <a href="#heat" data-t>Over time</a>
+      <a href="#change" data-t>What changed</a>
+      <a href="#startup" data-t>What starts with the PC</a>
+      <a href="#findings" data-t>Findings</a>
+      <a href="#security" data-t>Security</a>
+      <a href="#usage" data-t>Data use</a>
+      <a href="#sensors" data-t>Fans and voltages</a>
+      <a href="#control" data-t>Control</a>
+    </nav>
+
+    <main>
+      <div class="top" id="map">
+        <div class="read">
+          <div>
+            <span id="big">–</span>
+            <p id="mood" hidden></p>
+            <p id="say"></p>
+            <p id="badge"></p>
+            <dl class="facts" id="facts"></dl>
+          </div>
+          <div class="goband" id="goband">
+            <button class="go" id="g-go" type="button" disabled data-t>Start a measurement</button>
+            <label class="hide" for="g-name" data-t>Name of the measurement</label>
+            <input
+              id="g-name"
+              maxlength="60"
+              data-t="placeholder"
+              placeholder="What are you testing? (optional)"
+              autocomplete="off"
+            />
+            <p id="g-say" role="status"></p>
+          </div>
+        </div>
+        <div class="view">
+          <div class="stage" id="stage">
+            <canvas
+              id="gl"
+              tabindex="0"
+              role="img"
+              data-t="aria-label"
+              aria-label="A 3D model of the PC's parts. The arrow keys turn it."
+            ></canvas>
+            <div class="scale" id="scale" aria-hidden="true"></div>
+            <div id="pins"></div>
+          </div>
+          <div class="tools">
+            <h2 data-t>Where the heat is now</h2>
+            <div
+              class="row"
+              id="m-views"
+              role="group"
+              data-t="aria-label"
+              aria-label="View of the model"
+            ></div>
+          </div>
+          <div class="scrub" id="scrub">
+            <button class="do" type="button" id="m-play" data-t>Play</button>
+            <input
+              type="range"
+              id="m-at"
+              min="0"
+              max="1"
+              value="1"
+              data-t="aria-label"
+              aria-label="A moment in time"
+            />
+            <output id="m-time" for="m-at"></output>
+          </div>
+          <p id="pick"></p>
+        </div>
+      </div>
+
+      <section id="report" hidden>
+        <h2 id="r-title"></h2>
+        <p class="say2" id="r-say"></p>
+        <p class="small soft" id="r-note"></p>
+        <div class="diff" id="r-bars"></div>
+        <p class="legend" id="r-legend"></p>
+        <div class="chart" id="r-chart"></div>
+        <details>
+          <summary data-t>All the numbers of the measurement</summary>
+          <div class="scroll"><table id="r-table"></table></div>
+        </details>
+        <div id="r-old"></div>
+      </section>
+
+      <section id="who">
+        <div class="head">
+          <h2 id="o-title" data-t>Who uses the most</h2>
+          <div class="row" id="o-when" role="group" data-t="aria-label" aria-label="Period"></div>
+        </div>
+        <p class="soft" id="o-note"></p>
+        <div class="who" id="o-list"></div>
+      </section>
+
+      <section class="plain" id="programs">
+        <h2 id="p-title" data-t>Every program that runs</h2>
+        <p class="soft" id="p-note"></p>
+        <div class="ask">
+          <label class="hide" for="p-find" data-t>Find a program</label>
+          <input
+            id="p-find"
+            type="search"
+            data-t="placeholder"
+            placeholder="Search by name, maker or folder"
+            autocomplete="off"
+          />
+          <div
+            class="row"
+            id="p-only"
+            role="group"
+            data-t="aria-label"
+            aria-label="Which programs"
+          ></div>
+        </div>
+        <p class="did" id="p-did" role="status" hidden></p>
+        <table class="pt" id="p-list"></table>
+        <button class="do" type="button" id="p-all"></button>
+      </section>
+
+      <section id="cores">
+        <h2 data-t>Cores</h2>
+        <div
+          class="tubes"
+          id="tubes"
+          role="group"
+          data-t="aria-label"
+          aria-label="Every core of the CPU"
+        ></div>
+        <p class="key" id="key"></p>
+      </section>
+
+      <section class="plain" id="all">
+        <h2 data-t>Every heat sensor</h2>
+        <p class="soft" data-t>
+          A click on a sensor or on a core marks it on the model and adds it to the chart.
+        </p>
+        <div class="hs" id="h-list"></div>
+      </section>
+
+      <section id="heat">
+        <div class="head"><h2 id="t-title" data-t>Temperature</h2></div>
+        <p class="legend" id="legend"></p>
+        <div class="chart" id="c-temp"></div>
+        <p class="small soft" id="cover"></p>
+        <div class="head" id="p-head">
+          <h2 data-t>Heat map: every sensor over time</h2>
+          <div
+            class="row"
+            id="p-mode"
+            role="group"
+            data-t="aria-label"
+            aria-label="What the colour shows"
+          ></div>
+        </div>
+        <div class="ramp" id="p-ramp"></div>
+        <div class="hm" id="p-map"></div>
+        <p class="small soft" id="p-hint" data-t>
+          A click on a moment in the map shows it on the model and in the list.
+        </p>
+        <details>
+          <summary data-t>The numbers as a table</summary>
+          <div class="scroll"><table id="table"></table></div>
+        </details>
+      </section>
+
+      <section class="plain" id="change">
+        <h2 id="d-title" data-t>What changed at the same load</h2>
+        <p class="say2" id="d-say"></p>
+        <div class="diff" id="d-bars"></div>
+        <div class="pair">
+          <div id="d-one">
+            <h2 data-t>The CPU: heat by power</h2>
+            <p class="small soft" id="d-cl"></p>
+            <div class="chart" id="d-cpu"></div>
+          </div>
+          <div id="d-two">
+            <h2 data-t>The graphics card: heat by power</h2>
+            <p class="small soft" data-t>
+              A line above the light line means more heat at the same power.
+            </p>
+            <div class="chart" id="d-gpu"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="work">
+        <div class="pair">
+          <div id="w-power">
+            <h2 data-t>Power, in watts</h2>
+            <p class="small soft" data-t>
+              An average at every point. The CPU alone and the graphics card alone, not the whole
+              PC.
+            </p>
+            <p class="legend cg"></p>
+            <div class="chart" id="c-power"></div>
+          </div>
+          <div>
+            <h2 data-t>Load, in percent</h2>
+            <p class="small soft" data-t>An average at every point.</p>
+            <p class="legend cg"></p>
+            <div class="chart" id="c-load"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="plain" id="startup">
+        <div class="head">
+          <h2 id="b-title" data-t>What starts with the PC</h2>
+          <button class="do" type="button" id="b-open" data-t>Windows startup settings</button>
+        </div>
+        <p class="say2" id="b-say"></p>
+        <p class="small soft" id="b-note" role="status"></p>
+        <div
+          class="boot"
+          id="b-stages"
+          role="group"
+          data-t="aria-label"
+          aria-label="Stages of starting the PC"
+        ></div>
+        <div
+          class="row"
+          id="b-only"
+          role="group"
+          data-t="aria-label"
+          aria-label="What the list shows"
+        ></div>
+        <ul class="st" id="b-list"></ul>
+      </section>
+
+      <section class="plain" id="findings">
+        <div class="head">
+          <h2 id="f-title" data-t>Log of findings</h2>
+          <div
+            class="row"
+            id="f-filter"
+            role="group"
+            data-t="aria-label"
+            aria-label="What the log shows"
+          ></div>
+        </div>
+        <ul id="f-list"></ul>
+        <details id="winlog">
+          <summary data-t>The raw Windows log: errors of the last day</summary>
+          <div id="w-list" class="scroll"></div>
+        </details>
+      </section>
+
+      <section id="security">
+        <div class="pair">
+          <div>
+            <h2 data-t>Security</h2>
+            <p class="small soft" id="s-time"></p>
+            <dl class="grid" id="s-list"></dl>
+          </div>
+          <div>
+            <h2 data-t>Free space on the drives</h2>
+            <div id="v-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="plain" id="usage">
+        <div class="pair">
+          <div>
+            <div class="head">
+              <h2 id="u-title" data-t>Data use</h2>
+              <p class="legend" id="u-legend"></p>
+            </div>
+            <p class="small soft" data-t>This PC only, the last 30 days.</p>
+            <div id="u-days"></div>
+            <p class="small" id="u-say"></p>
+          </div>
+          <div>
+            <h2 data-t>Who used the data</h2>
+            <p class="small soft" data-t>Received and sent together, the last 7 days.</p>
+            <div id="u-top"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sensors">
+        <h2 data-t>Fans, voltages and power</h2>
+        <p class="small soft" id="x-note"></p>
+        <div class="sens" id="x-list"></div>
+      </section>
+
+      <section class="plain" id="control">
+        <h2 data-t>Control</h2>
+        <p class="small soft" id="k-note"></p>
+        <div class="row" id="k-list"></div>
+        <p id="k-say" role="status"></p>
+      </section>
+
+      <section id="look">
+        <h2 data-t>How it looks</h2>
+        <p class="small soft" id="l-note"></p>
+        <div class="row pickone" id="l-pick"></div>
+        <div
+          class="packs"
+          id="l-packs"
+          role="group"
+          data-t="aria-label"
+          aria-label="Colour themes"
+        ></div>
+        <p id="l-say" role="status"></p>
+        <details id="l-edit">
+          <summary data-t>Make your own colours</summary>
+          <div id="l-form"></div>
+        </details>
+      </section>
+
+      <section class="plain" id="past">
+        <div class="pair">
+          <div id="p-hot">
+            <h2 data-t>The hottest moments, and what ran then</h2>
+            <p class="small soft" data-t>The hottest moment in every 10 minutes.</p>
+            <ol id="peaks"></ol>
+          </div>
+          <div>
+            <h2 data-t>Heat alerts in the last week</h2>
+            <ul id="alerts"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-t>More parts</h2>
+        <dl class="grid" id="parts"></dl>
+      </section>
+
+      <section class="plain">
+        <h2 data-t>Marked jobs</h2>
+        <div id="jobs"></div>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

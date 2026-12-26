@@ -1,0 +1,40 @@
+name: Something broke
+description: >-
+  An error, a window that does not open, a number that cannot be.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How to make it happen again
+      placeholder: |
+        1. Open the control centre
+        2. Turn off the graphics widget
+        3. ...
+  - type: dropdown
+    id: copy
+    attributes:
+      label: Which copy
+      options: [Installer, ZIP, From the source, The demonstration in the browser]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version, and Windows
+      placeholder: 0.1.0, Windows 11 24H2
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: The last lines of thisiswarm.log
+      description: "In %LOCALAPPDATA%\\ThisIsWarm of an installed copy, or in the folder data beside the program. Paths may have your name in them: change it before you send."
+      render: text

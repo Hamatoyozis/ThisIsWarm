@@ -1,0 +1,13 @@
+# Once a month: is there a newer version of the building blocks in .github/workflows?
+# It opens a pull request, and a person decides.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

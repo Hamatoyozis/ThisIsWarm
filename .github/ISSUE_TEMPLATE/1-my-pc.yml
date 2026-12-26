@@ -1,0 +1,40 @@
+name: My PC is not shown right
+description: >-
+  A sensor, a fan or a graphics card is missing, has a wrong name, or shows a strange number.
+title: "[PC] "
+labels: [hardware]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        This is the most useful thing you can send.
+
+        On the page, under **Control**, press **Hardware report**. It holds the models of your parts
+        and what the sensors answer, without serial numbers, names or programs. Please look at it
+        first.
+  - type: input
+    id: parts
+    attributes:
+      label: Processor, graphics card and motherboard
+      placeholder: Ryzen 7 7800X3D, Radeon RX 7800 XT, MSI B650 Tomahawk
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong or missing
+      placeholder: The third fan is not in the list. In the BIOS it is called "Pump".
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: The hardware report
+      description: Drag the file here.
+    validations:
+      required: false
+  - type: input
+    id: compare
+    attributes:
+      label: What another program shows, if you know
+      placeholder: HWiNFO says 62 for the same sensor

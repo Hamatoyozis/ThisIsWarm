@@ -1,0 +1,68 @@
+/* The band of the demonstration. The page's own style is web/style.css. */
+#demo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  padding-block: 16px;
+  padding-inline: max(20px, calc(50% - 620px));
+  background: var(--tube);
+  border: 0;
+  border-radius: 0;
+}
+#demo p {
+  margin: 0;
+  max-width: none;
+}
+#demo .pickone {
+  margin: 0;
+  gap: 10px 14px;
+}
+#demo .pickone p {
+  flex: 1 1 420px;
+}
+#demo b {
+  font-size: 20px;
+}
+#d-pc {
+  max-width: 330px;
+  text-overflow: ellipsis;
+}
+#demo .acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+#demo .row {
+  margin: 0;
+}
+#d-dust {
+  margin-left: auto;
+}
+#demo .do:not([aria-pressed='true']) {
+  background: var(--bg);
+}
+#demo a.do {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  #demo {
+    padding-block: 14px;
+  }
+  #demo .pickone p {
+    flex-basis: 100%;
+  }
+  #d-pc {
+    max-width: calc(100vw - 40px);
+  }
+  #d-dust {
+    margin-left: 0;
+  }
+  #demo .small {
+    display: none;
+  }
+}

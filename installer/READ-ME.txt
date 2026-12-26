@@ -1,0 +1,15 @@
+ThisIsWarm {version}
+==================
+
+This is the copy that needs no installation. Unpack the whole folder, and open ThisIsWarm.exe.
+Your readings and settings are kept in the folder "data", beside the program. To remove everything, close the program and delete the folder.
+
+This copy has no sensor reader, so it shows nothing from the motherboard and nothing from AMD or Intel graphics, and the CPU only while
+Core Temp is open. NVIDIA graphics, the disks, memory, programs and the log of findings all work. The installer has the reader: it needs
+a folder that only administrators can change.
+
+The program is not signed, so Windows may warn before the first start. SHA256SUMS.txt, on the page of the release, holds the fingerprint of
+this file. To compare it, in PowerShell:   Get-FileHash ThisIsWarm-{version}.zip
+
+ThisIsWarm is free, under the MIT licence in the file LICENSE, and comes without a warranty. This copy also holds Python, by the Python
+Software Foundation: its licence is in python\LICENSE.txt. THIRD_PARTY.md and the folder "licences" name everybody whose work is used here.

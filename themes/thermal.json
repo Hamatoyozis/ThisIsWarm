@@ -1,0 +1,37 @@
+{
+  "name": {"en": "Thermal camera"},
+  "by": "ThisIsWarm",
+  "colors": {
+    "bg": "#150f3d",
+    "glow": "#33288f",
+    "card": "#1e1752",
+    "tube": "#2b2269",
+    "line": "#352c7b",
+    "axis": "#6a5fba",
+    "ink": "#f3f0ff",
+    "soft": "#b9b1e6",
+    "accent": "#cdf1ff",
+    "cpu": "#3aa3e6",
+    "gpu": "#ea7a30",
+    "ram": "#a07cf0",
+    "bad": "#ff7d5c",
+    "warn": "#ffc456"
+  },
+  "heat": [
+    [25, "#33197a"],
+    [37, "#5f219f"],
+    [50, "#a6249a"],
+    [62, "#dd2f6e"],
+    [74, "#ff6b35"],
+    [87, "#ffb52e"],
+    [100, "#fff3b0"]
+  ],
+  "change": [
+    [-10, "#6fdcff"],
+    [-4, "#2f86b8"],
+    [0, "#342c66"],
+    [4, "#b23f6c"],
+    [10, "#ff8450"]
+  ],
+  "lines": ["#3aa3e6", "#ea7a30", "#a07cf0", "#12ac2e", "#ec5a98", "#b9980f"]
+}

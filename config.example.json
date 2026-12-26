@@ -1,0 +1,69 @@
+{
+  "port": 48640,
+  "sample_seconds": 1,
+  "disk_seconds": 30,
+  "keep_raw_days": 3,
+  "keep_minute_days": 90,
+  "keep_alert_days": 365,
+  "keep_program_days": 30,
+  "notifications": true,
+  "notify_again_after_minutes": 15,
+  "language": "auto",
+  "theme": "thermal",
+  "model": "auto",
+  "pc_kind": "auto",
+  "mood": true,
+  "main_gpu": "",
+  "sensor_names": {},
+  "alerts": [
+    {
+      "id": "cpu_hot",
+      "title": "The CPU is hot",
+      "metric": "cpu_temp_max",
+      "above": 90,
+      "clear_below": 85,
+      "for_seconds": 10,
+      "severity": "warning",
+      "notify": true
+    },
+    {
+      "id": "cpu_critical",
+      "title": "The CPU is close to its limit",
+      "metric": "cpu_temp_max",
+      "above": 97,
+      "clear_below": 92,
+      "for_seconds": 4,
+      "severity": "critical",
+      "notify": true
+    },
+    {
+      "id": "gpu_hot",
+      "title": "The graphics card is hot",
+      "metric": "gpu_temp",
+      "above": 83,
+      "clear_below": 78,
+      "for_seconds": 15,
+      "severity": "warning",
+      "notify": true
+    },
+    {
+      "id": "disk_hot",
+      "title": "A disk is close to its maker's warning limit",
+      "metric": "disk_margin",
+      "below": 5,
+      "clear_above": 8,
+      "for_seconds": 60,
+      "severity": "warning",
+      "notify": true
+    },
+    {
+      "id": "cpu_sensor_lost",
+      "title": "There is no data from the CPU",
+      "metric": "cpu_temp_max",
+      "missing": true,
+      "for_seconds": 60,
+      "severity": "info",
+      "notify": true
+    }
+  ]
+}

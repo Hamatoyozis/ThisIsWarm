@@ -1,0 +1,11 @@
+# Only the settings of the formatter. The program has no packages to install, and nothing to build
+# with pip.
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+extend-exclude = "/(build|dist|vendor|site|data)/"
+
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["thisiswarm", "tools"]

@@ -1,0 +1,214 @@
+Copyright notices of the software that comes with ThisIsWarm
+============================================================
+
+The table of everything, with links, is in THIRD_PARTY.md. This file holds the notices that the
+licences ask to pass on. The full texts of the longer licences are beside it.
+
+Nothing here was changed by ThisIsWarm: every library is the file that its makers published.
+
+
+In the installer, for the sensor reader
+---------------------------------------
+
+LibreHardwareMonitorLib 0.9.6
+
+  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+  Copyright (C) LibreHardwareMonitor and Contributors.
+  Partial Copyright (C) Michael Möller <mmoeller@openhardwaremonitor.org> and Contributors.
+  All Rights Reserved.
+
+  Licence: MPL-2.0.txt
+  Source code of this version:
+  https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/3d331e3370efb858411f19511373eff65a218701
+
+BlackSharp.Core 1.0.7
+
+  Copyright (c) 2025 Florian K.
+
+  Licence: MPL-2.0.txt
+  Source code of this version:
+  https://github.com/Blacktempel/BlackSharp/tree/c70b735c6cec123ee8a046ac4a0bc6c606f52cf0
+
+DiskInfoToolkit 1.1.2
+
+  Florian K.
+
+  Licence: MPL-2.0.txt
+  Source code of this version:
+  https://github.com/Blacktempel/DiskInfoToolkit/tree/25319eae5781e75bcf141e844ceab2afe94d40ea
+
+RAMSPDToolkit-NDD 1.4.2
+
+  Copyright (c) 2025 Florian K.
+
+  Licence: MPL-2.0.txt
+  Source code of this version:
+  https://github.com/Blacktempel/RAMSPDToolkit/tree/3b47b960e0830fef344624ad5e389675d5f0a1ce
+
+HidSharp 2.6.4
+
+  HIDSharp
+  Copyright 2010-2025 James F. Bellinger <http://software.seekye.com/hidsharp>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+  Licence: Apache-2.0.txt. The package of HidSharp has no NOTICE file.
+
+Microsoft.Bcl.* and System.*, from .NET
+
+  Copyright (c) .NET Foundation and Contributors
+
+  Licence: MIT-dotnet.txt. Notices of software inside .NET: dotnet-third-party-notices.txt
+
+
+Inside LibreHardwareMonitorLib: PawnIO.Modules 0.2.2
+----------------------------------------------------
+
+  PawnIO Modules - Modules for various hardware to be used with PawnIO.
+  Copyright (C) 2023, 2025  namazso <admin@namazso.eu>
+  LpcCrOSEC, SmbusI801, SmbusPIIX4:  Copyright (C) 2025  Steve-Tech <me@stevetech.au>
+  SmbusNCT6793:  Copyright (C) 2025  Adam Honse <calcprogrammer1@gmail.com>
+
+  This library is free software; you can redistribute it and/or
+  modify it under the terms of the GNU Lesser General Public
+  License as published by the Free Software Foundation; either
+  version 2.1 of the License, or (at your option) any later version.
+
+  This library is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+  Lesser General Public License for more details.
+
+  You should have received a copy of the GNU Lesser General Public
+  License along with this library; if not, write to the Free Software
+  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+
+  Licence: LGPL-2.1.txt
+  Source code: PawnIO.Modules-0.2.2-source.zip, beside the installer on the page of every release
+  of ThisIsWarm, and https://github.com/namazso/PawnIO.Modules/tree/0.2.2
+
+  You may change the modules and use your own. They are files inside LibreHardwareMonitorLib.dll,
+  whose source code is at the address above: put yours in its folder Resources/PawnIo, build it, and
+  replace the DLL in the folder "sensors\bin" of ThisIsWarm. Nothing in ThisIsWarm checks or
+  prevents this. PawnIO itself has an edition for modules that are not signed, the "unrestricted"
+  one: https://pawnio.eu/
+
+
+Inside DiskInfoToolkit: code ported from CrystalDiskInfo
+--------------------------------------------------------
+
+  MIT License
+
+  Copyright (c) 2008-2023 hiyohiyo
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+
+Inside DiskInfoToolkit: the lists pci.ids and usb.ids
+-----------------------------------------------------
+
+  pci.ids, version 2025.11.16, https://pci-ids.ucw.cz/
+  Maintained by Albert Pool, Martin Mares, and other volunteers from the PCI ID Project.
+  The copyright is held by Martin Mares and Albert Pool.
+
+  usb.ids, version 2025.09.15, http://www.linux-usb.org/usb-ids.html
+  Maintained by Stephen J. Gowdy, with entries from volunteers.
+
+  Both may be distributed under the GNU General Public License, version 2 or higher, or under the
+  3-clause BSD License. ThisIsWarm passes them on under the 3-clause BSD License:
+
+  Redistribution and use in source and binary forms, with or without modification, are permitted
+  provided that the following conditions are met:
+
+  1. Redistributions of source code must retain the above copyright notice, this list of conditions
+     and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright notice, this list of
+     conditions and the following disclaimer in the documentation and/or other materials provided
+     with the distribution.
+
+  3. Neither the name of the copyright holder nor the names of its contributors may be used to
+     endorse or promote products derived from this software without specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
+  IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+  FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+  CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
+  IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+  OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+In the installer and in the ZIP: Python 3.14.11
+-----------------------------------------------
+
+  Copyright (c) 2001 Python Software Foundation; All Rights Reserved
+
+  Licence: python\LICENSE.txt, beside Python itself. It also holds the licences of bzip2, libffi,
+  Zstandard and OpenSSL, and the conditions for the parts of Microsoft's compiler that every program
+  built with it contains. Whoever passes Python on, passes these conditions on too.
+
+  Python-third-party-notices.txt is the page "History and License" of the documentation of this
+  version. It holds the notices of expat, libmpdec, zlib and others.
+
+  HACL*, the hash functions inside Python:
+
+  MIT License
+
+  Copyright (c) 2016-2022 INRIA, CMU and Microsoft Corporation
+  Copyright (c) 2022-2023 HACL* Contributors
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+
+The installer itself: Inno Setup 7.1.1
+--------------------------------------
+
+  Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+  Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+  https://jrsoftware.org/
+
+  The installer and the uninstaller are made with Inno Setup. ThisIsWarm did not write them.
